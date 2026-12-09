@@ -1,0 +1,26 @@
+organism	gene	uniprot	pos	wt	mut	drug	note
+E. coli K-12	gyrA	P0AES4	83	S	L	fluoroquinolones	QRDR hotspot
+E. coli K-12	gyrA	P0AES4	83	S	W	fluoroquinolones	QRDR hotspot
+E. coli K-12	gyrA	P0AES4	87	D	N	fluoroquinolones	QRDR
+E. coli K-12	gyrA	P0AES4	87	D	G	fluoroquinolones	QRDR
+E. coli K-12	parC	P0AFI2	80	S	I	fluoroquinolones	QRDR
+E. coli K-12	rpoB	P0A8V2	531	S	L	rifampicin	RRDR (S450L in M. tuberculosis numbering)
+E. coli K-12	rpoB	P0A8V2	526	H	Y	rifampicin	RRDR (H445Y in M. tuberculosis numbering)
+E. coli K-12	rpoB	P0A8V2	516	D	V	rifampicin	RRDR (D435V in M. tuberculosis numbering)
+E. coli K-12	folA	P0ABQ4	28	L	R	trimethoprim	DHFR active site
+E. coli K-12	folA	P0ABQ4	30	W	R	trimethoprim	DHFR active site
+E. coli K-12	folA	P0ABQ4	21	P	L	trimethoprim	DHFR
+M. tuberculosis H37Rv	rpoB	P9WGY9	456	S	L	rifampicin	RRDR; S450L in the legacy M. tuberculosis numbering (UniProt numbering is +6)
+M. tuberculosis H37Rv	rpoB	P9WGY9	451	H	Y	rifampicin	RRDR; H445Y in the legacy M. tuberculosis numbering (UniProt numbering is +6)
+M. tuberculosis H37Rv	rpoB	P9WGY9	451	H	D	rifampicin	RRDR; H445D in the legacy M. tuberculosis numbering (UniProt numbering is +6)
+M. tuberculosis H37Rv	rpoB	P9WGY9	441	D	V	rifampicin	RRDR; D435V in the legacy M. tuberculosis numbering (UniProt numbering is +6)
+M. tuberculosis H37Rv	katG	P9WIE5	315	S	T	isoniazid	most frequent isoniazid mutation
+M. tuberculosis H37Rv	katG	P9WIE5	315	S	N	isoniazid	
+M. tuberculosis H37Rv	gyrA	P9WG47	90	A	V	fluoroquinolones	QRDR
+M. tuberculosis H37Rv	gyrA	P9WG47	94	D	G	fluoroquinolones	QRDR
+M. tuberculosis H37Rv	gyrA	P9WG47	94	D	N	fluoroquinolones	QRDR
+M. tuberculosis H37Rv	gyrA	P9WG47	91	S	P	fluoroquinolones	QRDR
+M. tuberculosis H37Rv	embB	P9WNL7	306	M	V	ethambutol	embCAB
+M. tuberculosis H37Rv	embB	P9WNL7	306	M	I	ethambutol	embCAB
+M. tuberculosis H37Rv	rpsL	P9WH63	43	K	R	streptomycin	
+M. tuberculosis H37Rv	inhA	P9WGR1	94	S	A	isoniazid/ethionamide	
