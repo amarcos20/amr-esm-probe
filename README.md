@@ -52,6 +52,26 @@ AUROC of -LLR (a high score = more deleterious), resistant against susceptible, 
 Run: `python src/who_download.py`, `src/who_parse.py`, `src/who_fetch.py`, `src/who_score.py` (about 3 minutes on 8 CPU threads) and `src/who_analyze.py`. Outputs: `results/who_scores.tsv`, `results/who_auroc.tsv`.
 The WHO data is distributed under CC BY-NC-SA 3.0 IGO; the original spreadsheet is not stored in the repository.
 
+## Larger ESM-2 and Evo 2 on the WHO benchmark
+
+![AUROC by gene: ESM-2 8M to 650M and Evo 2 7B](figures/fig4_evo2_vs_esm.png)
+
+AUROC (resistant vs susceptible, 95% bootstrap interval) on the same 403 variants (`src/evo_analyze.py`, `results/evo_auroc.tsv`):
+
+| gene (R / S) | ESM-2 150M | ESM-2 650M | Evo 2 7B |
+| --- | --- | --- | --- |
+| pncA (217 / 18) | 0.78 [0.71-0.84] | 0.88 [0.80-0.95] | 0.76 [0.64-0.86] |
+| rpoB (110 / 6) | 0.48 [0.33-0.64] | 0.91 [0.84-0.96] | 0.83 [0.54-0.99] |
+| gyrA (10 / 9) | 0.88 [0.68-1.00] | 0.79 [0.56-0.97] | 0.94 [0.80-1.00] |
+| gyrB (8 / 5) | 0.95 [0.78-1.00] | 1.00 [1.00-1.00] | 0.75 [0.40-1.00] |
+| embB (13 / 7) | 0.70 [0.44-0.93] | 0.74 [0.45-0.96] | 0.70 [0.40-0.94] |
+
+- Scale helps the protein model: 650M is above 150M in pncA and rpoB, and the 8M and 35M models are close to chance in several genes. The rpoB jump (0.48 to 0.91) is striking, but there are only 6 susceptible variants, so I would not read it as more than "the larger model no longer gets this gene backwards".
+- Evo 2 7B, a nucleotide model that has never seen these alleles labelled, is in the same range as ESM-2 (best in gyrA, worse in gyrB). The rank correlation between its score and ESM-2 150M is only 0.27 (n = 403), so the two models capture partly different information.
+- The pooled row ("todos" in `results/evo_auroc.tsv`) mixes genes with very different class balance (pncA is 217 R against 18 S), so it largely reflects which genes are mostly resistant. It is not comparable with the per-gene numbers and I do not report it as a headline.
+- Intervals are wide in every gene except pncA. These are comparisons on small samples, with no correction for testing several models.
+- Evo 2 caveats: one codon per amino-acid change (fewest nucleotide changes), the score sums the whole 4,096 nt window, and only the 7B model was run.
+
 ## Controls: position, structure and a prospective test
 
 The benchmark above mixes two things: whether the model knows *which positions* matter, and whether it separates alleles *at* a position. Three controls (`src/who_controls.py`, `src/who_prospective.py`):
@@ -69,6 +89,29 @@ Reading: most of the signal is positional constraint, which an entropy baseline 
 - The wild-type residue of every mutation is checked against the UniProt sequence (`src/fetch.py`). This caught one numbering problem: UniProt numbering of *M. tuberculosis* `rpoB` is +6 over the legacy S450L numbering (so S456L), and the panel uses UniProt numbering.
 - Resistance is a phenotype; ESM-2 scores sequence plausibility. A tolerated substitution is necessary for resistance, not sufficient.
 
+## Methods in detail
+
+**Models (zero-shot, no training or fine-tuning, no resistance labels used)**
+
+| model | type | size | how it was run |
+| --- | --- | --- | --- |
+| ESM-2 (`facebook/esm2_t6_8M`, `t12_35M`, `t30_150M`, `t33_650M`) | protein language model, masked-token objective | 8M to 650M parameters | locally, CPU only |
+| Evo 2 7B (`evo2-7b`) | DNA language model, autoregressive | 7B parameters | NVIDIA hosted API (`forward`, `unembed` layer, free development tier) |
+
+Not run: ESM-2 3B and larger, Evo 2 40B (needs a GPU or more API quota).
+
+**ESM-2 scoring (masked marginals).** For a substitution at position *i*, the residue is masked and the model gives a distribution over the 20 amino acids from the rest of the protein. LLR = log p(mutant) - log p(wild type); more negative means a less plausible substitution. Related quantities: the *within-position percentile* (rank of the LLR among the 19 possible substitutions at that position), the *masked entropy* of the position (a proxy for constraint), and the BLOSUM62 score as an unlearned baseline. Proteins longer than 1,022 residues (rpoB, embB) use a 1,000-residue window centred on the position. A wild-type-marginal variant (no masking) was tried first and dropped because its percentile was inconsistent with the masked one.
+
+**Evo 2 scoring (`src/evo_score.py`).** The H37Rv genome (NC_000962.3) region of each gene plus 2,000 nt of flank is fetched from NCBI in coding orientation (`src/evo_fetch_dna.py`); each CDS is checked by translation against the UniProt protein (GTG/TTG starts count as M). For each variant the codon of the mutant amino acid with the fewest nucleotide changes from the wild-type codon is used (mean over ties). A 4,096 nt window centred on the codon is scored: the score is the sum over the window of log p(base | previous bases) for the mutant sequence minus the same for the reference (delta log P; more negative means less plausible). Token mapping was checked: the mean per-base log-probability is about -0.46, against -1.39 for chance. Limitations: one codon choice per amino-acid change, and the sum covers the whole window, not just the neighbourhood of the change.
+
+**Data.**
+- `data/panel.tsv`: 25 handwritten resistance substitutions (*E. coli* K-12 and *M. tuberculosis* H37Rv); the wild type of each is checked against UniProt.
+- WHO catalogue of *M. tuberculosis* mutations, 3rd edition, Annex C: missense variants in pncA, gyrA, gyrB, embB and rpoB; resistant = grade 1 or 2, susceptible = grade 4 or 5; 403 unique variants after merging drugs. Per-gene numbering offsets (rpoB UniProt = legacy + 6) are found automatically from the wild-type residues.
+- Prospective set: variants uncertain or ungraded in the 1st edition (2021) and graded in the 3rd.
+- AlphaFold DB models (pLDDT, C-beta neighbour burial) for the structure control.
+
+**Evaluation.** AUROC of resistant vs susceptible per gene and model, with a 95% bootstrap interval (2,000 resamples). Controls: pairs of resistant and susceptible alleles at the same position; GroupKFold by position (20 repeats) so variants of one position never sit in train and test; position-only features (entropy, structure) as baselines.
+
 ## Reproduce
 
 ```bash
@@ -79,10 +122,17 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Scoring uses masked marginals: the position is masked and the model predicts it from context. LLR = log p(mutant) - log p(wild type). Proteins longer than 1,022 residues use a 1,000-residue window centred on the position. The reference distribution for the gene-level percentile and for the constraint is 40 random positions per gene (seed 2026).
+Larger ESM-2 and Evo 2 (needs `NVIDIA_API_KEY` in `.env`, never committed):
+```bash
+ESM_EXTRA=650M python src/who_score.py        # ESM-2 650M -> results/who_scores_650M.tsv
+python src/evo_fetch_dna.py                    # gene DNA from NCBI, verified by translation
+python src/evo_score.py evo2-7b 4096           # resumes from results/evo_cache_*.json
+python src/evo_analyze.py                      # AUROC table and figure 4
+```
 Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (summary).
 
 ## Next steps
 
 - Prospective test on more genes (few non-pncA variants were newly graded).
-- Compare with a nucleotide model (Evo 2) on the same variants.
-- Larger ESM-2 models (650M, 3B) and ESM-C when a GPU is available.
+- Evo 2 40B and codon-aware scoring (all synonymous codon options per amino-acid change).
+- ESM-2 3B and ESM-C when a GPU is available.
