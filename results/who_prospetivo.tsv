@@ -1,0 +1,7 @@
+modelo	genes	n_nova_R	n_nova_S	AUROC_novas	limiar_LLR	sensibilidade	especificidade
+ESM-2 8M	pncA	69	10	0.700	-3.248	0.217	1.000
+ESM-2 8M	todos	94	13	0.675	-1.480	0.287	0.923
+ESM-2 35M	pncA	69	10	0.749	-1.513	0.667	0.700
+ESM-2 35M	todos	94	13	0.670	-1.558	0.511	0.769
+ESM-2 150M	pncA	69	10	0.726	-4.972	0.420	1.000
+ESM-2 150M	todos	94	13	0.640	-3.227	0.468	0.846

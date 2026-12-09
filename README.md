@@ -52,6 +52,16 @@ AUROC of -LLR (a high score = more deleterious), resistant against susceptible, 
 Run: `python src/who_download.py`, `src/who_parse.py`, `src/who_fetch.py`, `src/who_score.py` (about 3 minutes on 8 CPU threads) and `src/who_analyze.py`. Outputs: `results/who_scores.tsv`, `results/who_auroc.tsv`.
 The WHO data is distributed under CC BY-NC-SA 3.0 IGO; the original spreadsheet is not stored in the repository.
 
+## Controls: position, structure and a prospective test
+
+The benchmark above mixes two things: whether the model knows *which positions* matter, and whether it separates alleles *at* a position. Three controls (`src/who_controls.py`, `src/who_prospective.py`):
+
+- **Same position (13 positions with both R and S variants):** mean LLR(R) - LLR(S) = -1.89, the resistant allele is more deleterious in 10/13 positions (Wilcoxon p = 0.013). There is a real within-position signal, but on few positions.
+- **Position-only features (GroupKFold by position, 20 repeats, pooled AUROC):** gene only 0.70, AlphaFold structure (pLDDT, burial) 0.77, masked entropy 0.79, -LLR 0.81, -BLOSUM62 0.76, entropy + structure + -LLR 0.80. Structure adds nothing beyond entropy, and -LLR is only slightly above it. Per gene (rpoB excluded, macro mean): -LLR 0.71, entropy 0.72, structure 0.49, BLOSUM62 0.50.
+- **Prospective test:** 107 variants uncertain or ungraded in the 2021 catalogue and graded in the 2025 one (94 R, 13 S, mostly pncA). ESM-2 150M on pncA: AUROC 0.73 (35M 0.75, 8M 0.70); all genes 0.64. With the threshold fixed on the already-known variants, specificity is 1.00 but sensitivity only 0.42.
+
+Reading: most of the signal is positional constraint, which an entropy baseline captures almost as well. The model adds a modest allele-level effect. It is not a replacement for the catalogue, and the prospective set is small and dominated by one gene.
+
 ## Caveats
 
 - **Tiny panel.** 25 substitutions in 8 genes, several at the same position, so the observations are not independent. The p-values are descriptive. This is a probe, not a benchmark.
@@ -73,7 +83,6 @@ Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (su
 
 ## Next steps
 
-- Control for position: compare resistant and susceptible variants at the same position or in the same domain, and add the structure (AlphaFold) as context.
-- Use the uncertain-significance variants as a test set, with their later reclassification as the label.
+- Prospective test on more genes (few non-pncA variants were newly graded).
 - Compare with a nucleotide model (Evo 2) on the same variants.
 - Larger ESM-2 models (650M, 3B) and ESM-C when a GPU is available.

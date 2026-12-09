@@ -1,0 +1,9 @@
+modelo_de_features	AUROC_agrupado	sd	AUROC_medio_por_gene_sem_rpoB
+só gene	0.6994	0.0158	0.2635
+estrutura (pLDDT, burial)	0.7721	0.0166	0.4870
+entropia da posição	0.7872	0.0109	0.7145
+entropia + estrutura	0.7844	0.0192	0.6336
+−LLR	0.8077	0.0091	0.7133
+−BLOSUM62	0.7589	0.0119	0.4976
+entropia + estrutura + −LLR	0.8041	0.0134	0.6980
+tudo + BLOSUM62	0.8182	0.0138	0.7159
