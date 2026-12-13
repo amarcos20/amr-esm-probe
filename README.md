@@ -7,6 +7,8 @@ It scores 25 well-known resistance substitutions (*E. coli* K-12 and *M. tubercu
 
 Everything runs on a laptop CPU in about 20 minutes. No GPU, no fine-tuning, no labels used for training.
 
+Architecture of the analysis flow, with the reason for each step, in [`ARCHITECTURE.pdf`](ARCHITECTURE.pdf).
+
 ## Result
 
 ![Resistance alleles ranked within their own position](figures/fig1_posicao.png)
@@ -131,8 +133,21 @@ python src/evo_analyze.py                      # AUROC table and figure 4
 ```
 Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (summary).
 
+## What I learned
+
+- **A positive result needs its control.** The first probe looked good (resistance alleles at the 67th to 69th within-position percentile). The controls then showed that most of the benchmark signal is positional constraint, which a masked-entropy baseline nearly matches. The honest finding is a modest allele-level effect on top of position.
+- **Validate identifiers before scoring.** A wild-type check against UniProt caught the *rpoB* legacy numbering (+6). Without it the model would have scored the wrong residues and returned plausible-looking numbers.
+- **Labels decide what you can claim.** Treating grade 3 (uncertain) as susceptible would have been wrong, because most are unobserved, not benign. With only 6 to 18 susceptible variants per gene, intervals are wide and I report per-gene AUROC with bootstrap intervals, not a pooled number that mostly reflects class balance.
+- **Scale and modality both matter, and neither is a free win.** ESM-2 650M beats 150M on *pncA* and *rpoB*, while 8M and 35M are near chance on several genes. Evo 2 7B is in the same range as ESM-2 with a weak rank correlation (0.27), so the two see different things.
+- **Cheap hardware goes a long way.** Everything above ran on a laptop CPU plus a hosted API. A GPU would add model size, not a different kind of insight.
+- **A prospective set is the closest thing to a held-out test.** Variants graded in 2025 and uncertain in 2021 gave AUROC 0.73 on *pncA*, but with sensitivity of only 0.42 at the threshold set on known variants, which is the number a user would feel.
+
 ## Next steps
 
 - Prospective test on more genes (few non-pncA variants were newly graded).
 - Evo 2 40B and codon-aware scoring (all synonymous codon options per amino-acid change).
 - ESM-2 3B and ESM-C when a GPU is available.
+- A larger prospective set across more genes (few non-*pncA* variants were newly graded), to see whether the within-position effect holds outside *pncA*.
+- Tune nothing, but report calibration: do LLR bins track the fraction resistant? A ranking metric hides this.
+- A position-aware baseline that combines entropy with a per-gene prior, as the bar any model-based score has to clear.
+- Details and commands for the GPU-dependent items are in [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
