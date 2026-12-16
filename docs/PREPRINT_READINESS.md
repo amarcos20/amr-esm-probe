@@ -19,7 +19,7 @@ This is a calibrated, partly negative result. It is publishable as a short prepr
 | 5 | **No test of whether the model adds anything beyond position.** This is the question a reader asks. | It changes the conclusion (see above). | Done: paired difference to the entropy baseline, with CIs. |
 | 6 | `scikit-learn` was used by `who_controls.py` but missing from `requirements.txt`. | The repo did not reproduce from a clean environment. | Fixed. |
 | 7 | No LICENSE, no CITATION.cff. | Needed to reuse and cite the code; the WHO data keep their own CC BY-NC-SA licence. | Done (MIT for code; **your choice, change it if you prefer another**). |
-| 8 | Whether the work is new. | A preprint must state its novelty honestly. | **Open.** Two PubMed searches found no study scoring catalogue variants zero-shot with protein language models, but PubMed indexes machine-learning work poorly. This is weak evidence, not a novelty check. See "Needs you" below. |
+| 8 | Whether the work is new. | A preprint must state its novelty honestly. | **Partly done (2026-12-16).** Five more PubMed queries found only supervised methods (PncA structure ML, GCN, ensembles) and none scoring catalogue variants zero-shot; Related work written, 4 references verified. arXiv and Google Scholar still to search by hand. Earlier note: Two PubMed searches found no study scoring catalogue variants zero-shot with protein language models, but PubMed indexes machine-learning work poorly. This is weak evidence, not a novelty check. See "Needs you" below. |
 
 ## Needs you (cannot be done for you)
 
@@ -33,9 +33,9 @@ This is a calibrated, partly negative result. It is publishable as a short prepr
 ## Worth doing before submitting (not done)
 
 - **Evo 2 40B and ESM-2 3B** (in `docs/NEXT_STEPS.md`). Would show whether the largest models pass the position baseline. Needs API quota or a GPU. If they do not, the conclusion is stronger; if they do, the paper is more interesting.
-- **A baseline that is not a model output.** The entropy baseline comes from ESM-2 650M. A conservation score from an MSA (e.g. from related mycobacteria) would be independent. Needs sequences and an alignment.
+- ~~A baseline that is not a model output.~~ **Done 2026-12-16** (`src/conservation_scores.py`, `src/conservation_analysis.py`): ESM-2 650M beats it (+0.12, Holm p 0.026), 150M and Evo 2 7B do not. Weak point: only 41-106 homologues per gene, pairwise star alignment; a deeper MSA (e.g. HHblits/MMseqs2 + MAFFT) would be a stronger test.
 - **More genes and a larger prospective set.** Only 5 genes pass the 5-per-class filter and the prospective set is almost all *pncA*. This is the main limit on the claims.
-- **Multiple comparisons.** No correction was applied for comparing 5 models and 3 subsets; the text says so. A permutation test over positions would be cleaner.
+- ~~Multiple comparisons.~~ **Done** (`src/permutation_test.py`): position-swap permutation test, Holm over the 5 models. Not corrected across subsets or baselines (stated in the manuscript).
 - **A second reader.** Someone who works with the catalogue should check the label definitions (grade 1/2 vs 4/5) and the *rpoB* numbering.
 
 ## What I would not claim
