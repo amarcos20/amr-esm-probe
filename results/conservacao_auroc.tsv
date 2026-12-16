@@ -2,18 +2,21 @@ conjunto	medida	AUROC_estratificado	IC_lo	IC_hi
 5 genes	ESM-2 150M	0.738	0.654	0.817
 5 genes	ESM-2 650M	0.880	0.806	0.942
 5 genes	Evo 2 7B	0.775	0.670	0.867
-5 genes	entropia ESM-2 650M	0.827	0.732	0.907
-5 genes	conservação: entropia	0.756	0.653	0.848
-5 genes	conservação: LLR alelo	0.765	0.658	0.859
-sem rpoB	ESM-2 150M	0.779	0.692	0.866
-sem rpoB	ESM-2 650M	0.876	0.787	0.947
-sem rpoB	Evo 2 7B	0.765	0.650	0.868
-sem rpoB	entropia ESM-2 650M	0.805	0.699	0.897
-sem rpoB	conservação: entropia	0.760	0.644	0.862
-sem rpoB	conservação: LLR alelo	0.772	0.657	0.871
-só pncA	ESM-2 150M	0.777	0.680	0.864
-só pncA	ESM-2 650M	0.880	0.790	0.957
-só pncA	Evo 2 7B	0.763	0.629	0.874
-só pncA	entropia ESM-2 650M	0.805	0.691	0.898
-só pncA	conservação: entropia	0.759	0.638	0.862
-só pncA	conservação: LLR alelo	0.770	0.641	0.878
+5 genes	Evo 2 40B	0.780	0.692	0.864
+5 genes	entropia ESM-2 650M	0.827	0.730	0.908
+5 genes	conservação: entropia	0.756	0.648	0.847
+5 genes	conservação: LLR alelo	0.765	0.653	0.859
+sem rpoB	ESM-2 150M	0.779	0.689	0.863
+sem rpoB	ESM-2 650M	0.876	0.786	0.946
+sem rpoB	Evo 2 7B	0.765	0.646	0.871
+sem rpoB	Evo 2 40B	0.768	0.664	0.858
+sem rpoB	entropia ESM-2 650M	0.805	0.702	0.895
+sem rpoB	conservação: entropia	0.760	0.650	0.861
+sem rpoB	conservação: LLR alelo	0.772	0.658	0.874
+só pncA	ESM-2 150M	0.777	0.677	0.866
+só pncA	ESM-2 650M	0.880	0.788	0.954
+só pncA	Evo 2 7B	0.763	0.634	0.875
+só pncA	Evo 2 40B	0.764	0.665	0.865
+só pncA	entropia ESM-2 650M	0.805	0.702	0.901
+só pncA	conservação: entropia	0.759	0.634	0.867
+só pncA	conservação: LLR alelo	0.770	0.651	0.873

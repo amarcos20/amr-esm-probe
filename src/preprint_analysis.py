@@ -33,10 +33,11 @@ for m, g in esm.groupby("modelo"):
         tab["entropia 650M"] = -g.entropia            # menos entropia = posição mais restrita = mais "resistente"
 evo = pd.read_csv(ROOT / "results/evo_scores_evo2-7b.tsv", sep="\t").set_index(KEY)
 tab["Evo 2 7B"] = -evo.dlogp
+tab["Evo 2 40B"] = -pd.read_csv(ROOT / "results/evo_scores_evo2-40b.tsv", sep="\t").set_index(KEY).dlogp
 tab = tab.reset_index()
 tab["y"] = (tab.classe == "R").astype(int)
 tab["grupo"] = tab.gene + ":" + tab.pos.astype(str)
-MODELS = ["ESM-2 8M", "ESM-2 35M", "ESM-2 150M", "ESM-2 650M", "Evo 2 7B"]
+MODELS = ["ESM-2 8M", "ESM-2 35M", "ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "Evo 2 40B"]
 assert tab[MODELS + ["entropia 650M"]].notna().all().all()
 GENES = ["pncA", "rpoB", "gyrA", "gyrB", "embB"]
 
@@ -132,7 +133,7 @@ r4.to_csv(ROOT / "results/preprint_mesma_posicao.tsv", sep="\t", index=False, fl
 
 pd.set_option("display.width", 200)
 print("1. por gene (bootstrap por posição)"); print(r1.pivot(index="gene", columns="medida", values="AUROC").round(2).loc[GENES].to_string())
-print(r1[r1.medida.isin(["ESM-2 650M", "Evo 2 7B", "entropia 650M"])].round(2).to_string(index=False))
+print(r1[r1.medida.isin(["ESM-2 650M", "Evo 2 7B", "Evo 2 40B", "entropia 650M"])].round(2).to_string(index=False))
 print("2. estratificado"); print(r2.round(3).to_string(index=False))
 print("3. modelo - entropia"); print(r3.round(3).to_string(index=False))
 print("4. mesma posição"); print(r4.round(3).to_string(index=False))

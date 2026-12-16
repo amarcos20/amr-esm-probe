@@ -25,12 +25,13 @@ for m, g in esm.groupby("modelo"):
     if m.endswith("650M"):
         tab["entropia ESM-2 650M"] = -g.entropia
 tab["Evo 2 7B"] = -pd.read_csv(ROOT / "results/evo_scores_evo2-7b.tsv", sep="\t").set_index(KEY).dlogp
+tab["Evo 2 40B"] = -pd.read_csv(ROOT / "results/evo_scores_evo2-40b.tsv", sep="\t").set_index(KEY).dlogp
 cs = pd.read_csv(ROOT / "results/conservacao_scores.tsv", sep="\t").set_index(KEY)
 tab["conservação: entropia"] = -cs.cons_entropia      # coluna conservada = mais "resistente"
 tab["conservação: LLR alelo"] = -cs.cons_llr
 tab = tab.reset_index(); tab["y"] = (tab.classe == "R").astype(int)
 assert len(tab) == 403 and tab.notna().all().all()
-MEAS = ["ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "entropia ESM-2 650M", "conservação: entropia", "conservação: LLR alelo"]
+MEAS = ["ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "Evo 2 40B", "entropia ESM-2 650M", "conservação: entropia", "conservação: LLR alelo"]
 
 
 def auc(y, s):
@@ -95,7 +96,7 @@ for sc, sub in scopes.items():
     parts = make_parts(sub)
     for base in ["conservação: entropia", "conservação: LLR alelo"]:
         pv = {}
-        for m in ["ESM-2 150M", "ESM-2 650M", "Evo 2 7B"]:
+        for m in ["ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "Evo 2 40B"]:
             obs = strat(parts, m, base)
             lo, hi = boot(parts, lambda p, m=m, base=base: strat(p, m, base))
             null = np.array([strat(parts, m, base, [rng.random(cl.max() + 1) < 0.5 for _, cl in parts]) for _ in range(P)])

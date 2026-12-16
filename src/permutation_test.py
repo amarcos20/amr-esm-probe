@@ -29,9 +29,10 @@ for m, g in esm.groupby("modelo"):
     if m.endswith("650M"):
         tab["base"] = -g.entropia
 tab["Evo 2 7B"] = -pd.read_csv(ROOT / "results/evo_scores_evo2-7b.tsv", sep="\t").set_index(KEY).dlogp
+tab["Evo 2 40B"] = -pd.read_csv(ROOT / "results/evo_scores_evo2-40b.tsv", sep="\t").set_index(KEY).dlogp
 tab = tab.reset_index()
 tab["y"] = (tab.classe == "R").astype(int)
-MODELS = ["ESM-2 8M", "ESM-2 35M", "ESM-2 150M", "ESM-2 650M", "Evo 2 7B"]
+MODELS = ["ESM-2 8M", "ESM-2 35M", "ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "Evo 2 40B"]
 SCOPES = {"5 genes": ["pncA", "rpoB", "gyrA", "gyrB", "embB"], "sem rpoB": ["pncA", "gyrA", "gyrB", "embB"], "só pncA": ["pncA"]}
 
 
@@ -75,7 +76,7 @@ for scope, genes in SCOPES.items():
         null = np.array([stat(parts, [rng.random(cl.max() + 1) < 0.5 for (_, _, _, cl) in parts]) for _ in range(P)])
         p = (1 + (np.abs(null) >= abs(obs) - 1e-12).sum()) / (P + 1)
         res.append([scope, m, obs, p])
-    # Holm sobre os 5 modelos
+    # Holm sobre os 6 modelos
     order = np.argsort([r[3] for r in res]); k = len(res); run = 0.0
     for rank, i in enumerate(order):
         run = max(run, min(1.0, (k - rank) * res[i][3])); res[i].append(run)
