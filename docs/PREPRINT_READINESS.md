@@ -32,7 +32,7 @@ This is a calibrated, partly negative result. It is publishable as a short prepr
 
 ## Worth doing before submitting (not done)
 
-- ~~Evo 2 40B~~ **Done 2026-12-16**: same stratified AUROC as the 7B (0.78), no better than either baseline, and the 7B within-position signal (12/13) does not replicate (9/13, p = 0.27). **ESM-2 3B** still open (needs a GPU; `docs/NEXT_STEPS.md`).
+- ~~Evo 2 40B~~ **Done 2026-12-16**: same stratified AUROC as the 7B (0.78), no better than either baseline, and the 7B within-position signal (12/13) does not replicate (9/13, p = 0.27). **ESM-2 3B** still open (needs a GPU; left out of scope).
 - ~~A baseline that is not a model output.~~ **Done 2026-12-16** (`src/conservation_scores.py`, `src/conservation_analysis.py`): ESM-2 650M beats it (+0.12, Holm p 0.026), 150M and Evo 2 7B do not. Weak point: only 41-106 homologues per gene, pairwise star alignment; a deeper MSA (e.g. HHblits/MMseqs2 + MAFFT) would be a stronger test.
 - **More genes and a larger prospective set.** Only 5 genes pass the 5-per-class filter and the prospective set is almost all *pncA*. This is the main limit on the claims.
 - ~~Multiple comparisons.~~ **Done** (`src/permutation_test.py`): position-swap permutation test, Holm over the 5 models. Not corrected across subsets or baselines (stated in the manuscript).

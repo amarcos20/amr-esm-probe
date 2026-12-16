@@ -191,12 +191,11 @@ Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (su
 - **Cheap hardware goes a long way.** Everything above ran on a laptop CPU plus a hosted API.
 - **A prospective set is the closest thing to a held-out test.** Variants graded in 2025 and uncertain in 2021 gave AUROC 0.73 on *pncA*, but with sensitivity of only 0.42 at the threshold set on known variants, which is the number a user would feel.
 
-## Next steps
+## Scope and what was left out
 
-- Prospective test on more genes (few non-pncA variants were newly graded).
-- Codon-aware scoring (all synonymous codon options per amino-acid change).
-- ESM-2 3B and ESM-C when a GPU is available.
-- A larger prospective set across more genes (few non-*pncA* variants were newly graded), to see whether the within-position effect holds outside *pncA*.
-- Tune nothing, but report calibration: do LLR bins track the fraction resistant? A ranking metric hides this.
-- A position-aware baseline that combines entropy with a per-gene prior, as the bar any model-based score has to clear.
-- Details and commands for the GPU-dependent items are in [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md).
+The project is closed at this scope: 403 WHO-graded variants in five genes, ESM-2 up to 650M, Evo 2 7B and 40B, and the controls above. Things I did not do, and what they would change:
+
+- **ESM-2 3B and ESM-C** need a GPU. The trend from 150M to 650M suggests a modest gain on *pncA* and *rpoB*, not a different conclusion about the position-only baseline.
+- **Codon-aware scoring for Evo 2** (all synonymous codons per change) would show how much the codon choice matters; it costs several times more API calls.
+- **More genes in the prospective set.** Few non-*pncA* variants were newly graded, so the within-position effect is only shown in *pncA*.
+- **Calibration.** A ranking metric hides whether the score bins track the fraction resistant; I did not measure it.
