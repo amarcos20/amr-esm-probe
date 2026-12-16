@@ -30,6 +30,7 @@ for g, acc in ACC.items():
 s = pd.DataFrame(feat).T.rename_axis(["gene", "pos"]).reset_index()
 d = pd.read_csv(ROOT / "results/who_scores.tsv", sep="\t")
 d = d[d.modelo == "ESM-2 150M"].merge(s, on=["gene", "pos"], how="left")
+d = d.drop_duplicates(["gene", "pos", "wt", "mut"]).reset_index(drop=True)  # 403 variantes únicas (o catálogo repete variantes por fármaco)
 d["y"] = (d.classe == "R").astype(int); d["grupo"] = d.gene + ":" + d.pos.astype(str)
 d["neg_llr"] = -d.LLR
 

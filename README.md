@@ -32,19 +32,19 @@ In the *M. tuberculosis* `rpoB` RRDR the 150M model gives an almost flat map (|L
 
 ## WHO catalogue benchmark (third edition)
 
-The hand-written panel above is replaced by the WHO catalogue of *M. tuberculosis* mutations (3rd edition, Web Annex C, simplified graded mutation list, [IRIS 10665/387993](https://iris.who.int/handle/10665/387993)). Labels: **resistant** = final grade 1 (associated with resistance) or 2 (interim); **susceptible** = grade 4 or 5 (not associated, interim or not). Grade 3 (uncertain significance, 30,000 missense variants) is left out, because most of those are simply unobserved, not benign. Only the genes with at least 5 variants in each class are kept: *pncA*, *rpoB*, *gyrA*, *gyrB* and *embB* (434 missense variants: 376 resistant, 58 susceptible). The wild-type residue of every variant was checked against UniProt; *rpoB* needs a +6 offset (the catalogue uses the legacy numbering), which the script finds on its own.
+The hand-written panel above is replaced by the WHO catalogue of *M. tuberculosis* mutations (3rd edition, Web Annex C, simplified graded mutation list, [IRIS 10665/387993](https://iris.who.int/handle/10665/387993)). Labels: **resistant** = final grade 1 (associated with resistance) or 2 (interim); **susceptible** = grade 4 or 5 (not associated, interim or not). Grade 3 (uncertain significance, 30,000 missense variants) is left out, because most of those are simply unobserved, not benign. Only the genes with at least 5 variants in each class are kept: *pncA*, *rpoB*, *gyrA*, *gyrB* and *embB* (403 unique missense variants: 358 resistant, 45 susceptible; the catalogue lists a variant once per drug, so 434 rows are merged into 403 variants). The wild-type residue of every variant was checked against UniProt; *rpoB* needs a +6 offset (the catalogue uses the legacy numbering), which the script finds on its own.
 
 ![AUROC per gene and model](figures/fig3_oms_auroc.png)
 
-AUROC of -LLR (a high score = more deleterious), resistant against susceptible, with 95 % bootstrap intervals (ESM-2 150M):
+AUROC of -LLR (a high score = more deleterious), resistant against susceptible, on unique variants, with 95 % intervals from a bootstrap over positions (ESM-2 150M; `src/preprint_analysis.py`). An earlier version of this table counted one row per drug (434 rows), which inflated the gyrA and gyrB counts; it is corrected here:
 
 | gene | resistant / susceptible | 8M | 35M | 150M | -BLOSUM62 (reference) |
 | --- | --- | --- | --- | --- | --- |
-| *pncA* (loss of function) | 217 / 18 | 0.65 | 0.76 | **0.78** (0.71-0.84) | 0.65 |
-| *gyrA* | 20 / 18 | 0.68 | 0.72 | **0.88** (0.74-0.98) | 0.78 |
-| *gyrB* | 16 / 9 | 0.51 | 0.64 | **0.94** (0.83-1.00) | 0.56 |
-| *embB* | 13 / 7 | 0.51 | 0.47 | 0.70 (0.43-0.92) | 0.59 |
-| *rpoB* | 110 / 6 | 0.45 | 0.45 | 0.48 (0.33-0.64) | 0.67 |
+| *pncA* (loss of function) | 217 / 18 | 0.65 | 0.76 | **0.78** (0.68-0.86) | 0.65 |
+| *gyrA* | 10 / 9 | 0.68 | 0.72 | **0.88** (0.67-1.00) | 0.78 |
+| *gyrB* | 8 / 5 | 0.53 | 0.65 | **0.95** (0.77-1.00) | 0.55 |
+| *embB* | 13 / 7 | 0.51 | 0.47 | 0.70 (0.40-0.96) | 0.59 |
+| *rpoB* | 110 / 6 | 0.45 | 0.45 | 0.48 (0.30-0.69) | 0.67 |
 
 - **Scale matters.** The 8M model is near chance on *gyrB*, *embB* and *rpoB*, and the 35M model on *embB* and *rpoB*; the 150M model separates *gyrA*, *gyrB* and *pncA* clearly.
 - **Two mechanisms, two behaviours.** In *pncA* (the prodrug activator, where resistance is loss of function) resistant variants are more deleterious, as expected. In *rpoB* the resistant variants are as tolerated as the susceptible ones (LLR around 0), which agrees with the first probe: the RRDR resistance alleles are accepted by the model. Pooling the target-site genes gives AUROC 0.56 (0.46-0.66).
@@ -79,10 +79,29 @@ AUROC (resistant vs susceptible, 95% bootstrap interval) on the same 403 variant
 The benchmark above mixes two things: whether the model knows *which positions* matter, and whether it separates alleles *at* a position. Three controls (`src/who_controls.py`, `src/who_prospective.py`):
 
 - **Same position (13 positions with both R and S variants):** mean LLR(R) - LLR(S) = -1.89, the resistant allele is more deleterious in 10/13 positions (Wilcoxon p = 0.013). There is a real within-position signal, but on few positions.
-- **Position-only features (GroupKFold by position, 20 repeats, pooled AUROC):** gene only 0.70, AlphaFold structure (pLDDT, burial) 0.77, masked entropy 0.79, -LLR 0.81, -BLOSUM62 0.76, entropy + structure + -LLR 0.80. Structure adds nothing beyond entropy, and -LLR is only slightly above it. Per gene (rpoB excluded, macro mean): -LLR 0.71, entropy 0.72, structure 0.49, BLOSUM62 0.50.
+- **Position-only features (GroupKFold by position, 20 repeats, pooled AUROC):** gene only 0.67, AlphaFold structure (pLDDT, burial) 0.78, masked entropy 0.77, -LLR 0.79, -BLOSUM62 0.75, entropy + structure + -LLR 0.80. Structure gives no consistent gain over entropy (pooled 0.77 to 0.79, but the per-gene mean falls from 0.72 to 0.61), and -LLR is only slightly above it. Per gene (rpoB excluded, macro mean): -LLR 0.74, entropy 0.72, structure 0.51, BLOSUM62 0.50. (These controls were rerun on unique variants after the duplicate-row fix; the earlier values were within 0.03.)
 - **Prospective test:** 107 variants uncertain or ungraded in the 2021 catalogue and graded in the 2025 one (94 R, 13 S, mostly pncA). ESM-2 150M on pncA: AUROC 0.73 (35M 0.75, 8M 0.70); all genes 0.64. With the threshold fixed on the already-known variants, specificity is 1.00 but sensitivity only 0.42.
 
 Reading: most of the signal is positional constraint, which an entropy baseline captures almost as well. The model adds a modest allele-level effect. It is not a replacement for the catalogue, and the prospective set is small and dominated by one gene.
+
+## Final analysis for the manuscript (unique variants, bootstrap over positions)
+
+`python src/preprint_analysis.py` and `python src/preprint_figures.py` redo the comparison on the 403 unique variants. Variants at the same position are not independent (pncA: 235 variants at 102 positions), so confidence intervals come from resampling positions within each gene (2,000 resamples). The pooled AUROC across genes is replaced by a **gene-stratified AUROC**, which only counts resistant/susceptible pairs from the same gene, so it does not depend on each gene's class balance.
+
+![Main figure](figures/fig5_main.png)
+
+| measure | gene-stratified AUROC (95% CI) |
+| --- | --- |
+| ESM-2 8M | 0.62 (0.52-0.72) |
+| ESM-2 35M | 0.71 (0.62-0.79) |
+| ESM-2 150M | 0.74 (0.65-0.82) |
+| ESM-2 650M | 0.88 (0.80-0.94) |
+| Evo 2 7B | 0.78 (0.67-0.87) |
+| **Position only** (entropy of the masked ESM-2 650M prediction) | **0.83** (0.74-0.90) |
+
+- **No model is credibly better than the position-only baseline.** The paired difference to the entropy baseline is +0.05 (-0.03 to +0.14) for ESM-2 650M and -0.05 (-0.18 to +0.07) for Evo 2 7B; ESM-2 8M is worse (-0.21, -0.35 to -0.05). Full table: `results/preprint_vs_entropia.tsv`.
+- **Within the same position** (13 positions with both resistant and susceptible variants) the resistant allele is more deleterious in 11/13 (ESM-2 650M, exact sign test p = 0.022) and 12/13 (Evo 2 7B, p = 0.003). This is the one result that is not explained by position, and it rests on 13 positions, 12 of them in *pncA*.
+- The entropy baseline is itself an output of ESM-2 650M, so "position only" means "the model's own estimate of how constrained the position is", not an independent annotation.
 
 ## Caveats
 

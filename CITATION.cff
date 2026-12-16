@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "amr-esm-probe: zero-shot protein and DNA language models on WHO-graded Mycobacterium tuberculosis resistance variants"
+authors:
+  - family-names: Marcos
+    given-names: Afonso
+repository-code: "https://github.com/amarcos20/amr-esm-probe"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-16"

@@ -1,0 +1,6 @@
+modelo	posicoes_com_R_e_S	R_mais_deletério	p_sinal	mediana_dif
+ESM-2 8M	13	11	0.022	0.398
+ESM-2 35M	13	10	0.092	1.138
+ESM-2 150M	13	10	0.092	1.874
+ESM-2 650M	13	11	0.022	2.252
+Evo 2 7B	13	12	0.003	5.483
