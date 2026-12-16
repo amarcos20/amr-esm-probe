@@ -30,6 +30,13 @@ Each run also writes `report.html` (figures and tables in one page, with the com
 
 ESM-2 weights are pinned to the Hub revisions in `src/pins.py`.
 
+## Verified on 2026-12-16
+
+- `offline`: 21 result tables regenerated from the stored scores, 0 differences (tolerance 1e-3); the HTML report is produced.
+- `rescore`: the ESM-2 8M/35M/150M/650M scores recomputed inside the container are bit-for-bit identical to the committed ones (maximum difference 0.0 in every column), and all 20 downstream tables match (tolerance 5e-3). So the container environment reproduces the original scoring.
+- `full` (downloads from scratch, live Evo 2) has not been run end to end.
+- `container/installed_freeze.txt` is the exact package list inside the image (`requirements.lock.txt` pins the analysis packages; the torch and transformers dependencies were resolved at build time and are recorded here).
+
 ## What cannot be bit-for-bit reproduced
 
 - **Evo 2** runs on the NVIDIA hosted API, not in the container. The outputs are stored in `results/evo_cache_*.json` and replayed; recomputing them needs a key and may differ slightly if the hosted model changes.

@@ -9,3 +9,4 @@ data/who/who1_supp.xlsx
 out_*/
 container/*.sif
 container/stage/
+container/*.sha256
