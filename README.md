@@ -158,6 +158,8 @@ export NVIDIA_API_KEY=...     # never commit it; .env is in .gitignore
 make full
 ```
 
+For the scripts run by hand, copy `.env.example` to `.env` and fill in the key.
+
 The Makefile passes the key to the container as an `APPTAINERENV_` variable, not on the command line; without `make`, run `export APPTAINERENV_NVIDIA_API_KEY=$NVIDIA_API_KEY` and the `apptainer run` commands in `docs/REPRODUCE.md`. The Evo 2 model runs on NVIDIA's servers, so a live rerun can differ if they update the model; the stored outputs are what the manuscript reports. Limits of reproducibility (the Evo 2 API, UniProt snapshots, CPU rounding) and tolerances are in [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 
 ## Run the scripts by hand (without the container)
