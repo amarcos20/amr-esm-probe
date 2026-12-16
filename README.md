@@ -133,7 +133,34 @@ Not run: ESM-2 3B and larger, Evo 2 40B (needs a GPU or more API quota).
 
 **Evaluation.** AUROC of resistant vs susceptible per gene and model, with a 95% bootstrap interval (2,000 resamples). Controls: pairs of resistant and susceptible alleles at the same position; GroupKFold by position (20 repeats) so variants of one position never sit in train and test; position-only features (entropy, structure) as baselines.
 
-## Reproduce
+## Reproduce in a container (recommended)
+
+The whole analysis runs inside one Apptainer image, so you do not need to match Python or package versions.
+
+```bash
+git clone https://github.com/amarcos20/amr-esm-probe.git && cd amr-esm-probe
+make build        # builds container/amr-esm-probe.sif (about 10 min, needs network, about 0.5 GB)
+make offline      # redoes every table and figure from the stored scores: minutes, no network, no key
+```
+
+Open `out_offline/report.html`: one self-contained page with the main figures, the tables behind every number in the manuscript, the package versions, and a check that the regenerated tables match the reference ones (`0 differences` means the result was reproduced).
+
+| Command | What it redoes | Needs |
+|---|---|---|
+| `make offline` | All statistics, figures and tables. Evo 2 results are replayed from the stored API outputs | Apptainer 1.3+, nothing else |
+| `make rescore` | The above, plus the ESM-2 8M/35M/150M/650M scores on CPU (about 15 min) | About 3 GB for the model weights from Hugging Face, public, no account |
+| `make full` | The above, plus the WHO catalogue download, UniProt, AlphaFold structures and the homologue alignments | Network |
+
+**API keys.** Only one service needs a key, and only to recompute Evo 2 live instead of replaying it: the NVIDIA hosted API (`NVIDIA_API_KEY`, a free development key from NVIDIA's API catalogue). Without it, `make full` replays the stored Evo 2 outputs. Hugging Face needs no key.
+
+```bash
+export NVIDIA_API_KEY=...     # never commit it; .env is in .gitignore
+make full
+```
+
+The Makefile passes the key to the container as an `APPTAINERENV_` variable, not on the command line; without `make`, run `export APPTAINERENV_NVIDIA_API_KEY=$NVIDIA_API_KEY` and the `apptainer run` commands in `docs/REPRODUCE.md`. The Evo 2 model runs on NVIDIA's servers, so a live rerun can differ if they update the model; the stored outputs are what the manuscript reports. Limits of reproducibility (the Evo 2 API, UniProt snapshots, CPU rounding) and tolerances are in [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
+
+## Run the scripts by hand (without the container)
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt

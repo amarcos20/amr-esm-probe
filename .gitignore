@@ -6,3 +6,6 @@ data/who/missense_all.tsv
 .venv/
 data/who/who1_supp.xlsx
 .env
+out_*/
+container/*.sif
+container/stage/

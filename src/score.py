@@ -11,6 +11,7 @@ import json, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd, torch
 from transformers import AutoTokenizer, EsmForMaskedLM
+from pins import REVISIONS
 from Bio.Align import substitution_matrices
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +51,7 @@ def llr_and_entropy(lp, wt):
 rows, region_out = [], {}
 for mname, mid in MODELS.items():
     t0 = time.time()
-    tok = AutoTokenizer.from_pretrained(mid); model = EsmForMaskedLM.from_pretrained(mid).eval()
+    tok = AutoTokenizer.from_pretrained(mid, revision=REVISIONS.get(mid)); model = EsmForMaskedLM.from_pretrained(mid, revision=REVISIONS.get(mid)).eval()
     rng = np.random.default_rng(SEED)
     ref = {}
     for acc, s in seqs.items():

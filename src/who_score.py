@@ -3,6 +3,7 @@ import json, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd, torch
 from transformers import AutoTokenizer, EsmForMaskedLM
+from pins import REVISIONS
 from Bio.Align import substitution_matrices
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ seqs = {g: v["seq"] for g, v in json.load(open(ROOT / "data/who/sequences.json")
 B62 = substitution_matrices.load("BLOSUM62")
 out = []
 for mname, mid in MODELS.items():
-    t0 = time.time(); tok = AutoTokenizer.from_pretrained(mid); model = EsmForMaskedLM.from_pretrained(mid).eval()
+    t0 = time.time(); tok = AutoTokenizer.from_pretrained(mid, revision=REVISIONS.get(mid)); model = EsmForMaskedLM.from_pretrained(mid, revision=REVISIONS.get(mid)).eval()
     cache = {}
     for r in d.itertuples():
         key = (r.gene, int(r.pos_uniprot))

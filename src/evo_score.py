@@ -14,14 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "evo2-7b"
 WIN = int(sys.argv[2]) if len(sys.argv) > 2 else 4096
 CACHE = ROOT / f"results/evo_cache_{MODEL}_{WIN}.json"
-for l in open(ROOT / ".env"):
-    if l.startswith("NVIDIA_API_KEY="): os.environ["NVIDIA_API_KEY"] = l.strip().split("=", 1)[1]
+if (ROOT / ".env").exists():
+    for l in open(ROOT / ".env"):
+        if l.startswith("NVIDIA_API_KEY="): os.environ["NVIDIA_API_KEY"] = l.strip().split("=", 1)[1]
 codon_to_aa = unambiguous_dna_by_id[11].forward_table
 genes = json.load(open(ROOT / "data/genomic/genes.json"))
 cache = json.load(open(CACHE)) if CACHE.exists() else {}
 
 def loglik(seq):
     if seq in cache: return cache[seq]
+    if not os.environ.get("NVIDIA_API_KEY"):
+        raise SystemExit("sequência fora da cache e sem NVIDIA_API_KEY: não é possível repetir o cálculo (modo replay)")
     body = json.dumps({"sequence": seq, "output_layers": ["unembed"]}).encode()
     for tent in range(8):
         try:

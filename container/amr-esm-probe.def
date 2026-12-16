@@ -1,0 +1,41 @@
+Bootstrap: docker
+From: python:3.14.8-slim
+
+%labels
+    Project amr-esm-probe
+    Description Zero-shot protein/DNA language-model scores vs WHO M. tuberculosis catalogue: full analysis
+    Licence MIT (code); WHO catalogue data keep CC BY-NC-SA 3.0 IGO
+
+%files
+    container/stage /opt/amr-esm-probe
+
+%post
+    set -eux
+    apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+    python -m pip install --no-cache-dir --upgrade pip
+    # ambiente de análise: versões exactas do ambiente que produziu as tabelas
+    python -m pip install --no-cache-dir -r /opt/amr-esm-probe/container/requirements.lock.txt
+    # ambiente de pontuação ESM-2 (CPU): só usado nos níveis rescore e full
+    python -m pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+    python -m pip install --no-cache-dir transformers==5.26.0
+    python -m pip freeze > /opt/amr-esm-probe/container/installed_freeze.txt
+    chmod +x /opt/amr-esm-probe/container/run_pipeline.sh
+
+%environment
+    export LC_ALL=C.UTF-8
+    export MPLBACKEND=Agg
+    export PYTHONHASHSEED=0
+    export PYTHONDONTWRITEBYTECODE=1
+    export HF_HOME=${HF_HOME:-/tmp/hf_home}
+    export OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+
+%runscript
+    exec /opt/amr-esm-probe/container/run_pipeline.sh "$@"
+
+%test
+    python -c "import numpy, pandas, scipy, sklearn, matplotlib, Bio, openpyxl; print('analysis env ok')"
+    python -c "import torch, transformers; print('torch', torch.__version__, 'transformers', transformers.__version__)"
+
+%help
+    apptainer run amr-esm-probe.sif [offline|rescore|full] [output_dir]
+    See docs/REPRODUCE.md.
