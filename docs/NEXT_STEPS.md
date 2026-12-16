@@ -34,7 +34,7 @@ Upload `data/who/benchmark.tsv`, `data/who/sequences.json` and `src/who_score.py
 
 ## Checklist
 
-- [ ] Evo 2 40B on all 403 variants
+- [x] Evo 2 40B on all 403 variants (2026-12-16, about 30 min on the hosted API): no better than the 7B, no better than either baseline
 - [ ] ESM-2 3B (after the `who_score.py` edit)
 - [ ] Evo 2 codon sensitivity and local window
-- [ ] Update the README results table and figure 4
+- [x] Update the README results table and figure 4

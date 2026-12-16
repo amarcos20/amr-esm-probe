@@ -56,20 +56,20 @@ The WHO data is distributed under CC BY-NC-SA 3.0 IGO; the original spreadsheet 
 
 ## Larger ESM-2 and Evo 2 on the WHO benchmark
 
-![AUROC by gene: ESM-2 8M to 650M and Evo 2 7B](figures/fig4_evo2_vs_esm.png)
+![AUROC by gene: ESM-2 8M to 650M, Evo 2 7B and 40B](figures/fig4_evo2_vs_esm.png)
 
 AUROC (resistant vs susceptible, 95% bootstrap interval) on the same 403 variants (`src/evo_analyze.py`, `results/evo_auroc.tsv`):
 
-| gene (R / S) | ESM-2 150M | ESM-2 650M | Evo 2 7B |
-| --- | --- | --- | --- |
-| pncA (217 / 18) | 0.78 [0.71-0.84] | 0.88 [0.80-0.95] | 0.76 [0.64-0.86] |
-| rpoB (110 / 6) | 0.48 [0.33-0.64] | 0.91 [0.84-0.96] | 0.83 [0.54-0.99] |
-| gyrA (10 / 9) | 0.88 [0.68-1.00] | 0.79 [0.56-0.97] | 0.94 [0.80-1.00] |
-| gyrB (8 / 5) | 0.95 [0.78-1.00] | 1.00 [1.00-1.00] | 0.75 [0.40-1.00] |
-| embB (13 / 7) | 0.70 [0.44-0.93] | 0.74 [0.45-0.96] | 0.70 [0.40-0.94] |
+| gene (R / S) | ESM-2 150M | ESM-2 650M | Evo 2 7B | Evo 2 40B |
+| --- | --- | --- | --- | --- |
+| pncA (217 / 18) | 0.78 [0.71-0.84] | 0.88 [0.79-0.95] | 0.76 [0.64-0.88] | 0.76 [0.66-0.86] |
+| rpoB (110 / 6) | 0.48 [0.33-0.64] | 0.91 [0.84-0.96] | 0.83 [0.54-0.99] | 0.85 [0.61-1.00] |
+| gyrA (10 / 9) | 0.88 [0.69-1.00] | 0.79 [0.53-0.98] | 0.94 [0.80-1.00] | 0.79 [0.52-0.98] |
+| gyrB (8 / 5) | 0.95 [0.80-1.00] | 1.00 [1.00-1.00] | 0.75 [0.40-1.00] | 0.90 [0.65-1.00] |
+| embB (13 / 7) | 0.70 [0.44-0.93] | 0.74 [0.45-0.96] | 0.70 [0.41-0.94] | 0.86 [0.57-1.00] |
 
 - Scale helps the protein model: 650M is above 150M in pncA and rpoB, and the 8M and 35M models are close to chance in several genes. The rpoB jump (0.48 to 0.91) is striking, but there are only 6 susceptible variants, so I would not read it as more than "the larger model no longer gets this gene backwards".
-- Evo 2 7B, a nucleotide model that has never seen these alleles labelled, is in the same range as ESM-2 (best in gyrA, worse in gyrB). The rank correlation between its score and ESM-2 150M is only 0.27 (n = 403), so the two models capture partly different information.
+- Evo 2 7B, a nucleotide model that has never seen these alleles labelled, is in the same range as ESM-2 (best in gyrA, worse in gyrB). The 40B model, five times larger, is no better overall: gene-stratified AUROC 0.78 (0.69-0.86) against 0.78 (0.67-0.87) for the 7B; it is better in gyrB and embB and worse in gyrA, with overlapping intervals everywhere. The rank correlation between its score and ESM-2 150M is only 0.27 (n = 403), so the two models capture partly different information.
 - The pooled row ("todos" in `results/evo_auroc.tsv`) mixes genes with very different class balance (pncA is 217 R against 18 S), so it largely reflects which genes are mostly resistant. It is not comparable with the per-gene numbers and I do not report it as a headline.
 - Intervals are wide in every gene except pncA. These are comparisons on small samples, with no correction for testing several models.
 - Evo 2 caveats: one codon per amino-acid change (fewest nucleotide changes), the score sums the whole 4,096 nt window, and only the 7B model was run.
@@ -95,12 +95,13 @@ Reading: most of the signal is positional constraint, which an entropy baseline 
 | ESM-2 8M | 0.62 (0.52-0.72) |
 | ESM-2 35M | 0.71 (0.62-0.79) |
 | ESM-2 150M | 0.74 (0.65-0.82) |
-| ESM-2 650M | 0.88 (0.80-0.94) |
+| ESM-2 650M | 0.88 (0.81-0.94) |
 | Evo 2 7B | 0.78 (0.67-0.87) |
+| Evo 2 40B | 0.78 (0.69-0.86) |
 | **Position only** (entropy of the masked ESM-2 650M prediction) | **0.83** (0.74-0.90) |
 
-- **No model is credibly better than the position-only baseline.** The paired difference to the entropy baseline is +0.05 (-0.03 to +0.14) for ESM-2 650M and -0.05 (-0.18 to +0.07) for Evo 2 7B; ESM-2 8M is worse (-0.21, -0.35 to -0.05). Full table: `results/preprint_vs_entropia.tsv`.
-- **Within the same position** (13 positions with both resistant and susceptible variants) the resistant allele is more deleterious in 11/13 (ESM-2 650M, exact sign test p = 0.022) and 12/13 (Evo 2 7B, p = 0.003). This is the one result that is not explained by position, and it rests on 13 positions, 12 of them in *pncA*.
+- **No model is credibly better than the position-only baseline.** The paired difference to the entropy baseline is +0.05 (-0.03 to +0.14) for ESM-2 650M, -0.05 (-0.18 to +0.07) for Evo 2 7B and -0.05 (-0.16 to +0.07) for Evo 2 40B (position-swap permutation test, Holm over six models: p >= 0.31 for all but ESM-2 8M); ESM-2 8M is worse (-0.21, -0.35 to -0.05). Full table: `results/preprint_vs_entropia.tsv`.
+- **Within the same position** (13 positions with both resistant and susceptible variants) the resistant allele is more deleterious in 11/13 (ESM-2 650M, exact sign test p = 0.022) and 12/13 (Evo 2 7B, p = 0.003), but only 9/13 for Evo 2 40B (p = 0.27). The larger DNA model does not reproduce the within-position signal, so it is not a robust result; it rests on 13 positions, 12 of them in *pncA*.
 - The entropy baseline is itself an output of ESM-2 650M, so "position only" means "the model's own estimate of how constrained the position is", not an independent annotation.
 
 ## Caveats
@@ -117,9 +118,9 @@ Reading: most of the signal is positional constraint, which an entropy baseline 
 | model | type | size | how it was run |
 | --- | --- | --- | --- |
 | ESM-2 (`facebook/esm2_t6_8M`, `t12_35M`, `t30_150M`, `t33_650M`) | protein language model, masked-token objective | 8M to 650M parameters | locally, CPU only |
-| Evo 2 7B (`evo2-7b`) | DNA language model, autoregressive | 7B parameters | NVIDIA hosted API (`forward`, `unembed` layer, free development tier) |
+| Evo 2 7B (`evo2-7b`) and 40B (`evo2-40b`) | DNA language model, autoregressive | 7B and 40B parameters | NVIDIA hosted API (`forward`, `unembed` layer, free development tier) |
 
-Not run: ESM-2 3B and larger, Evo 2 40B (needs a GPU or more API quota).
+Not run: ESM-2 3B and larger (needs a GPU).
 
 **ESM-2 scoring (masked marginals).** For a substitution at position *i*, the residue is masked and the model gives a distribution over the 20 amino acids from the rest of the protein. LLR = log p(mutant) - log p(wild type); more negative means a less plausible substitution. Related quantities: the *within-position percentile* (rank of the LLR among the 19 possible substitutions at that position), the *masked entropy* of the position (a proxy for constraint), and the BLOSUM62 score as an unlearned baseline. Proteins longer than 1,022 residues (rpoB, embB) use a 1,000-residue window centred on the position. A wild-type-marginal variant (no masking) was tried first and dropped because its percentile was inconsistent with the masked one.
 
@@ -186,14 +187,14 @@ Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (su
 - **A positive result needs its control.** The first probe looked good (resistance alleles at the 67th to 69th within-position percentile). The controls then showed that most of the benchmark signal is positional constraint, which a masked-entropy baseline nearly matches. The honest finding is a modest allele-level effect on top of position.
 - **Validate identifiers before scoring.** A wild-type check against UniProt caught the *rpoB* legacy numbering (+6). Without it the model would have scored the wrong residues and returned plausible-looking numbers.
 - **Labels decide what you can claim.** Treating grade 3 (uncertain) as susceptible would have been wrong, because most are unobserved, not benign. With only 6 to 18 susceptible variants per gene, intervals are wide and I report per-gene AUROC with bootstrap intervals, not a pooled number that mostly reflects class balance.
-- **Scale and modality both matter, and neither is a free win.** ESM-2 650M beats 150M on *pncA* and *rpoB*, while 8M and 35M are near chance on several genes. Evo 2 7B is in the same range as ESM-2 with a weak rank correlation (0.27), so the two see different things.
+- **Scale and modality both matter, and neither is a free win.** ESM-2 650M beats 150M on *pncA* and *rpoB*, while 8M and 35M are near chance on several genes. Evo 2 7B is in the same range as ESM-2 with a weak rank correlation (0.27), so the two see different things, and Evo 2 40B is no better than the 7B.
 - **Cheap hardware goes a long way.** Everything above ran on a laptop CPU plus a hosted API.
 - **A prospective set is the closest thing to a held-out test.** Variants graded in 2025 and uncertain in 2021 gave AUROC 0.73 on *pncA*, but with sensitivity of only 0.42 at the threshold set on known variants, which is the number a user would feel.
 
 ## Next steps
 
 - Prospective test on more genes (few non-pncA variants were newly graded).
-- Evo 2 40B and codon-aware scoring (all synonymous codon options per amino-acid change).
+- Codon-aware scoring (all synonymous codon options per amino-acid change).
 - ESM-2 3B and ESM-C when a GPU is available.
 - A larger prospective set across more genes (few non-*pncA* variants were newly graded), to see whether the within-position effect holds outside *pncA*.
 - Tune nothing, but report calibration: do LLR bins track the fraction resistant? A ranking metric hides this.
