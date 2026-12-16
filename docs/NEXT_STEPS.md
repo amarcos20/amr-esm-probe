@@ -1,6 +1,6 @@
 # Next steps (for when a GPU is available)
 
-State on 2026-12-09: ESM-2 8M, 35M, 150M, 650M (CPU) and Evo 2 7B (NVIDIA hosted API) are scored on the 403 WHO-graded missense variants. Results in the README, tables in `results/`.
+State on 2026-12-16 (updated; first written 2026-12-09): ESM-2 8M, 35M, 150M, 650M (CPU) and Evo 2 7B (NVIDIA hosted API) are scored on the 403 WHO-graded missense variants. Results in the README, tables in `results/`.
 
 ## 1. Evo 2 40B (hosted API, no local GPU needed)
 
@@ -38,3 +38,36 @@ Upload `data/who/benchmark.tsv`, `data/who/sequences.json` and `src/who_score.py
 - [ ] ESM-2 3B (after the `who_score.py` edit)
 - [ ] Evo 2 codon sensitivity and local window
 - [x] Update the README results table and figure 4
+
+## 4. Before submitting the preprint (bioRxiv, Bioinformatics)
+
+State on 2026-12-16. The draft is `manuscript/manuscript.md`; the readiness notes are in `docs/PREPRINT_READINESS.md`.
+
+**Needs the author (cannot be done for me)**
+
+- [ ] **Affiliation.** The manuscript still says "University of Porto (FCUP) [CONFIRM]". Decide the real one (or "Independent researcher") and update the manuscript and `CITATION.cff`. Add an ORCID.
+- [ ] **Read Tai 2026 ([arXiv:2603.11141](https://arxiv.org/abs/2603.11141)) and Pearce et al. 2026 (EVEE, [bioRxiv](https://sciety.org/articles/activity/10.64898/2026.04.10.717844)) in full.** Main question for Pearce: how are train and test separated (same position or gene on both sides?), and is there a position or conservation control. Then update *Related work*, which currently uses only the abstracts.
+- [ ] **Search Google Scholar and arXiv** ("ESM tuberculosis resistance zero-shot", "Evo 2 antimicrobial resistance", "WHO catalogue language model"). PubMed alone does not settle novelty.
+- [ ] **WHO data licence** (CC BY-NC-SA 3.0 IGO): decide whether `data/who/benchmark.tsv` stays public or only the download script does.
+- [ ] **Statements:** competing interests, funding, and the AI-assistance disclosure required by the server.
+- [ ] **External check of the labels** (grade 1/2 vs 4/5) and of the *rpoB* numbering, by someone who works with the catalogue.
+- [ ] **References:** complete Meier 2021 (add the bioRxiv DOI) and the author lists of TB-AMRpred and Spectra.
+
+**Can be done for me**
+
+- [ ] Tighten the abstract (it grew with the permutation, conservation and 40B results) and read the whole text once for the pt-PT/EN consistency of terms.
+- [ ] Convert the manuscript from Markdown to Word or PDF for the bioRxiv upload, with the figures and a legend for each.
+- [ ] Update *Related work* after the full reading of Tai and Pearce.
+- [ ] Run `make full` (or the `full` tier) end to end once; only `offline` and `rescore` have been verified.
+- [ ] Test the `Makefile` on a machine that has `make` (untested so far).
+
+**After the text is final**
+
+- [ ] Rebuild the image, run `offline`, and archive on Zenodo: the `.sif`, its checksum and `report.html`. Cite the DOI in *Data and code availability*.
+- [ ] Tag a GitHub release for the same commit.
+
+**Optional science (not needed for a short preprint)**
+
+- [ ] A deeper alignment for the conservation baseline (MMseqs2 or HHblits plus MAFFT instead of 41 to 106 pairwise-aligned homologues). It is the main weakness of the one result where ESM-2 650M beats a baseline.
+- [ ] More genes or more susceptible variants (*katG*, *inhA* if the catalogue has enough); the 45 susceptible variants are the main limit.
+- [ ] ESM-2 3B (needs a GPU; see section 2).
