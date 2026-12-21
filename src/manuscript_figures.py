@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "figures"
 KEY = ["gene", "pos", "wt", "mut"]
 GENES = ["pncA", "rpoB", "gyrA", "gyrB", "embB"]
-COL = {"ESM-2 8M": "#cfd4da", "ESM-2 35M": "#b5bcc5", "ESM-2 150M": "#9aa5b1", "ESM-2 650M": "#4c6ef5",
-       "Evo 2 7B": "#c45ae6", "Evo 2 40B": "#e8590c", "Position only": "#2b2b2b"}
+COL = {"ESM-2 8M": "#dbe4ff", "ESM-2 35M": "#b2c2ff", "ESM-2 150M": "#7f98f5", "ESM-2 650M": "#2f4fc4",
+       "Evo 2 7B": "#9a9a9a", "Evo 2 40B": "#5a5a5a", "Position only": "#000000"}
 RED, BLUE = "#d6336c", "#3b5bdb"
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 9})
 
@@ -148,7 +148,7 @@ a.axhline(0.5, color="grey", lw=0.8, ls="--"); a.set_xticks(range(3)); a.set_xti
 a.set_ylabel("AUROC on variants graded after 2021"); a.legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(0, 1.02), ncol=1)
 panel_label(a, "a")
 v = pr[pr.genes == "pncA"].set_index("modelo").loc[mods]
-b.bar(np.arange(3) - 0.18, v.sensibilidade, 0.36, color="#e8590c", label="Sensitivity (resistant detected)")
+b.bar(np.arange(3) - 0.18, v.sensibilidade, 0.36, color="#5a5a5a", label="Sensitivity (resistant detected)")
 b.bar(np.arange(3) + 0.18, v.especificidade, 0.36, color="#2b8a3e", label="Specificity (susceptible kept)")
 for i, (s, e) in enumerate(zip(v.sensibilidade, v.especificidade)):
     b.text(i - 0.18, s + 0.015, f"{s:.2f}", ha="center", fontsize=7); b.text(i + 0.18, e + 0.015, f"{e:.2f}", ha="center", fontsize=7)
