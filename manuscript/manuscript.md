@@ -54,7 +54,7 @@ Code, scores and tables: https://github.com/amarcos20/amr-esm-probe [archive a r
 
 ## References
 
-[Leads cited in Guntoro et al. and not yet read: Tai 2026 (Evo embeddings, cross-species AMR), Pearce 2026 (EVEE, Evo 2 variant-effect probes); check both, they are closer to this work than Guntoro. Verified against PubMed on 2026-12-16: Lin, Jumper, Varadi, Brixi, Carter, Dissanayake, Subalakshmi, TB-AMRpred, Spectra. Not verified: Meier, TB-AMRpred authors, Spectra authors. Complete author lists before submission.]
+[Leads checked on 2026-12-21 from abstracts only (full texts not read): Tai 2026 (arXiv:2603.11141) trains supervised models on Evo-1 embeddings to predict ampicillin resistance from whole genomes across species; Pearce 2026 (EVEE, bioRxiv 10.64898/2026.04.10.717844) trains supervised probes on Evo 2 embeddings for human ClinVar variants. Neither scores M. tuberculosis catalogue variants zero-shot, but read both and cite them in Related work. Verified against PubMed on 2026-12-16: Lin, Jumper, Varadi, Brixi, Carter, Dissanayake, Subalakshmi, TB-AMRpred, Spectra. Not verified: Meier, TB-AMRpred authors, Spectra authors. Complete author lists before submission.]
 
 - Lin Z, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. Science 2023;379:1123-1130. PMID 36927031.
 - Meier J, et al. Language models enable zero-shot prediction of the effects of mutations on protein function. NeurIPS 2021. [not verified; add bioRxiv DOI]
