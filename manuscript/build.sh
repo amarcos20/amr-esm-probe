@@ -15,7 +15,7 @@ author: "{g("author")}"
 ---
 
 ::: {{.author-extra}}
-{g("affiliation")}\\\\
+{g("affiliation")}\\
 {g("email")}
 
 **Keywords:** {g("keywords")}
