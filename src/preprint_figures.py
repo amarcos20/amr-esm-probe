@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 g = pd.read_csv(ROOT / "results/preprint_auroc_cluster.tsv", sep="\t")
 s = pd.read_csv(ROOT / "results/preprint_estratificado.tsv", sep="\t")
 GENES = ["pncA", "rpoB", "gyrA", "gyrB", "embB"]
-SHOW = [("ESM-2 150M", "#b0b0b0"), ("ESM-2 650M", "#222222"), ("Evo 2 7B", "#777777"), ("Evo 2 40B", "#444444"), ("entropia 650M", "#000000")]
+SHOW = [("ESM-2 150M", "#9aa5b1"), ("ESM-2 650M", "#4c6ef5"), ("Evo 2 7B", "#c45ae6"), ("Evo 2 40B", "#e8590c"), ("entropia 650M", "#2b2b2b")]
 LABEL = {"entropia 650M": "Position only (ESM-2 650M entropy)"}
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.2), gridspec_kw=dict(width_ratios=[2.6, 1]))
@@ -27,7 +27,7 @@ a.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.
 
 order = ["ESM-2 8M", "ESM-2 35M", "ESM-2 150M", "ESM-2 650M", "Evo 2 7B", "Evo 2 40B", "entropia 650M"]
 d = s.set_index("medida").loc[order]
-cols = ["#e6e6e6", "#cfcfcf", "#b0b0b0", "#222222", "#777777", "#444444", "#000000"]
+cols = ["#cfd4da", "#b5bcc5", "#9aa5b1", "#4c6ef5", "#c45ae6", "#e8590c", "#2b2b2b"]
 y = np.arange(len(order))[::-1]
 b.barh(y, d.AUROC_estratificado, color=cols)
 b.errorbar(d.AUROC_estratificado, y, xerr=[d.AUROC_estratificado - d.IC_lo, d.IC_hi - d.AUROC_estratificado], fmt="none", ecolor="k", lw=0.8, capsize=1.5)

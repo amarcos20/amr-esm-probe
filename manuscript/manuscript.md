@@ -115,7 +115,7 @@ Figure 3 shows why. In every gene the ESM-2 650M damage score is higher for resi
 
 Adding AlphaFold structure features (pLDDT and burial) to the entropy raised the pooled, grouped cross-validation AUROC slightly (0.77 to 0.79). It lowered the mean per-gene AUROC (0.72 to 0.61, *rpoB* excluded), so structure gives no consistent gain.
 
-![Figure 3. Scores and position by class. (a) ESM-2 650M damage score (negative LLR) for susceptible (S, grey) and resistant (R, black) variants in each gene. (b) Entropy of the ESM-2 650M prediction at the variant position, the position-only baseline (lower = more constrained). Bars mark medians.](../figures/m3_distributions.png){.wide}
+![Figure 3. Scores and position by class. (a) ESM-2 650M damage score (negative LLR) for susceptible (S, blue) and resistant (R, red) variants in each gene. (b) Entropy of the ESM-2 650M prediction at the variant position, the position-only baseline (lower = more constrained). Bars mark medians.](../figures/m3_distributions.png){.wide}
 
 Table: Table 2. Gene-stratified AUROC of each score, its paired difference to the position-only baseline (95% CI, bootstrap over positions) and the Holm-corrected permutation p-value.
 
@@ -143,7 +143,7 @@ ESM-2 650M exceeded both by bootstrap (+0.12, 0.04 to 0.21, permutation p = 0.01
 
 The 650M advantage is suggestive, not firm. Without *rpoB*, and in *pncA* alone, it kept its size but the Holm p-values were 0.10 to 0.14. The alignment-based allele score was no better than alignment entropy, so the allele term added nothing here either.
 
-![Figure 4. Difference to the baselines. Difference in gene-stratified AUROC between each model and (a) the position-only baseline or (b) the conservation baseline, with 95% confidence intervals from a bootstrap over positions. Black marks intervals that exclude zero. Holm-corrected permutation p-values are on the right. ESM-2 8M and 35M were not tested against the conservation baseline.](../figures/m4_baselines.png){.wide}
+![Figure 4. Difference to the baselines. Difference in gene-stratified AUROC between each model and (a) the position-only baseline or (b) the conservation baseline, with 95% confidence intervals from a bootstrap over positions. Red marks intervals that exclude zero. Holm-corrected permutation p-values are on the right. ESM-2 8M and 35M were not tested against the conservation baseline.](../figures/m4_baselines.png){.wide}
 
 ### At the same position, the resistant allele is often more damaging, but not for every model
 
@@ -151,7 +151,7 @@ Thirteen positions carry both resistant and susceptible variants: 12 in *pncA* a
 
 The resistant allele scored higher at 11 of 13 positions for ESM-2 650M (exact sign test p = 0.022), 10 for ESM-2 150M (p = 0.092), 12 for Evo 2 7B (p = 0.003) and 9 for Evo 2 40B (p = 0.27). The larger Evo 2 model did not reproduce the within-position signal of the smaller one. The Evo 2 7B and ESM-2 150M scores correlate only weakly (Spearman 0.27, n = 403), so the two models see different things.
 
-![Figure 5. Resistant and susceptible variants at the same position. For each of the 13 positions with both classes, the mean damage score of susceptible (grey) and resistant (black) variants. Lines are black when the resistant class scores higher and grey otherwise. Panels give the number of positions where the resistant class scores higher and the exact sign test p-value.](../figures/m5_same_position.png){.wide}
+![Figure 5. Resistant and susceptible variants at the same position. For each of the 13 positions with both classes, the mean damage score of susceptible (blue) and resistant (red) variants. Lines are red when the resistant class scores higher and grey otherwise. Panels give the number of positions where the resistant class scores higher and the exact sign test p-value.](../figures/m5_same_position.png){.wide}
 
 ### Prospective variants: good ranking, modest sensitivity
 
