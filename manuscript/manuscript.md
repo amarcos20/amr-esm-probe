@@ -11,15 +11,23 @@ target: "bioRxiv, subject area Bioinformatics, article type New Results"
 
 ## Abstract
 
-**Background.** Protein and DNA language models estimate how damaging an amino-acid change is without being trained on resistance labels. It is not obvious that these estimates separate antibiotic-resistance variants from benign ones in *Mycobacterium tuberculosis*, because resistance alleles are often tolerated changes at constrained positions.
+Background
 
-**Methods.** We scored 403 missense variants from the WHO catalogue of *M. tuberculosis* mutations (3rd edition; 358 resistant, 45 susceptible; *pncA*, *rpoB*, *gyrA*, *gyrB*, *embB*) zero-shot with ESM-2 (8M to 650M parameters) and Evo 2 (7B and 40B). We compared the scores with a position-only baseline, the entropy of the masked ESM-2 650M prediction, and with an independent conservation baseline from alignments of 41 to 106 mycobacterial homologues. Evaluation used a gene-stratified AUROC with a bootstrap over positions, a permutation test, a within-position comparison and a prospective set.
+Protein and DNA language models estimate how damaging an amino-acid change is without being trained on resistance labels. It is not obvious that these estimates separate antibiotic-resistance variants from benign ones in *Mycobacterium tuberculosis*, because resistance alleles are often tolerated changes at constrained positions.
 
-**Results.** ESM-2 650M reached AUROC 0.88 (95% CI 0.81-0.94), Evo 2 7B and 40B both 0.78, and the position-only baseline 0.83 (0.74-0.90). No model was credibly better than the position-only baseline: the difference was +0.05 (-0.03 to +0.14) for ESM-2 650M and -0.05 for both Evo 2 models, with Holm-corrected p >= 0.31 for all but ESM-2 8M, which was worse. ESM-2 650M beat the conservation baseline (+0.12, 0.04 to 0.21), but only borderline after correction (Holm p = 0.042); ESM-2 150M and both Evo 2 models did not. At the 13 positions that carry both resistant and susceptible variants, the resistant allele scored as more damaging at 11 positions (ESM-2 650M), 12 (Evo 2 7B) and 9 (Evo 2 40B, p = 0.27). Scale helped within ESM-2 but not within Evo 2. On 107 variants graded only after 2021, ESM-2 150M reached AUROC 0.73 in *pncA*, but it detected 42% of the resistant variants at the threshold set on known variants.
+Methods
 
-**Conclusions.** Language-model scores, ESM-2 650M above all, work as a prior on positional constraint. On this benchmark they add no demonstrable allele-level signal, and they do not replace the catalogue. All code, scores and tables are released.
+We scored 403 missense variants from the WHO catalogue of *M. tuberculosis* mutations (3rd edition; 358 resistant, 45 susceptible; *pncA*, *rpoB*, *gyrA*, *gyrB*, *embB*) zero-shot with ESM-2 (8M to 650M parameters) and Evo 2 (7B and 40B). We compared the scores with a position-only baseline, the entropy of the masked ESM-2 650M prediction, and with an independent conservation baseline from alignments of 41 to 106 mycobacterial homologues. Evaluation used a gene-stratified AUROC with a bootstrap over positions, a permutation test, a within-position comparison and a prospective set.
 
-**Key points**
+Results
+
+ESM-2 650M reached AUROC 0.88 (95% CI 0.81-0.94), Evo 2 7B and 40B both 0.78, and the position-only baseline 0.83 (0.74-0.90). No model was credibly better than the position-only baseline: the difference was +0.05 (-0.03 to +0.14) for ESM-2 650M and -0.05 for both Evo 2 models, with Holm-corrected p >= 0.31 for all but ESM-2 8M, which was worse. ESM-2 650M beat the conservation baseline (+0.12, 0.04 to 0.21), but only borderline after correction (Holm p = 0.042); ESM-2 150M and both Evo 2 models did not. At the 13 positions that carry both resistant and susceptible variants, the resistant allele scored as more damaging at 11 positions (ESM-2 650M), 12 (Evo 2 7B) and 9 (Evo 2 40B, p = 0.27). Scale helped within ESM-2 but not within Evo 2. On 107 variants graded only after 2021, ESM-2 150M reached AUROC 0.73 in *pncA*, but it detected 42% of the resistant variants at the threshold set on known variants.
+
+Interpretation
+
+Language-model scores, ESM-2 650M above all, work as a prior on positional constraint. On this benchmark they add no demonstrable allele-level signal, and they do not replace the catalogue. All code, scores and tables are released.
+
+Key points
 
 - A position-only estimate separates resistant from susceptible variants almost as well as the best language model (AUROC 0.83 against 0.88).
 - Evo 2 40B, five times larger than the 7B model, gave the same result (0.78).
@@ -48,7 +56,7 @@ We searched PubMed in December 2026 with five queries that combined language mod
 
 ## Methods
 
-![**Figure 1. Study design.** The WHO catalogue provides the labels, the language models provide zero-shot scores, and each score is tested against position-only and conservation baselines.](../figures/m1_design.png){.wide}
+![Figure 1. Study design. The WHO catalogue provides the labels, the language models provide zero-shot scores, and each score is tested against position-only and conservation baselines.](../figures/m1_design.png){.wide}
 
 ### Benchmark and labels
 
@@ -58,7 +66,7 @@ The catalogue lists a variant once per drug. Merging gives 403 unique variants, 
 
 The prospective set holds variants that were uncertain or ungraded in the 1st-edition (2021) catalogue and graded in the 3rd edition: 94 resistant and 13 susceptible, mostly in *pncA*.
 
-Table: **Table 1.** Composition of the benchmark. Homologues are the mycobacterial sequences used for the conservation baseline.
+Table: Table 1. Composition of the benchmark. Homologues are the mycobacterial sequences used for the conservation baseline.
 
 | Gene | Variants | Resistant | Susceptible | Positions | Homologues |
 |---|---:|---:|---:|---:|---:|
@@ -97,7 +105,7 @@ ESM-2 650M gave AUROC 0.88 in *pncA* (0.78-0.95), 0.91 in *rpoB* (0.79-0.97), 0.
 
 Size mattered within ESM-2. The 8M and 35M models were close to chance in *gyrB*, *embB* and *rpoB*. ESM-2 150M was at chance in *rpoB* (0.48, 0.30-0.69), where the 650M model was not.
 
-![**Figure 2. Zero-shot scores against a position-only baseline for 403 WHO-graded missense variants** (358 resistant, 45 susceptible). **(a)** AUROC per gene for ESM-2 150M and 650M, Evo 2 7B and 40B, and the position-only baseline (entropy of the masked ESM-2 650M prediction). Bars are AUROC; whiskers are 95% confidence intervals from a bootstrap over positions (2,000 resamples). Resistant (R) and susceptible (S) counts are below each gene, and the dashed line marks chance (0.5). **(b)** Gene-stratified AUROC, counting only pairs of variants from the same gene, for all seven scores.](../figures/fig5_main.png){.wide}
+![Figure 2. Zero-shot scores against a position-only baseline for 403 WHO-graded missense variants (358 resistant, 45 susceptible). (a) AUROC per gene for ESM-2 150M and 650M, Evo 2 7B and 40B, and the position-only baseline (entropy of the masked ESM-2 650M prediction). Bars are AUROC; whiskers are 95% confidence intervals from a bootstrap over positions (2,000 resamples). Resistant (R) and susceptible (S) counts are below each gene, and the dashed line marks chance (0.5). (b) Gene-stratified AUROC, counting only pairs of variants from the same gene, for all seven scores.](../figures/fig5_main.png){.wide}
 
 ### A position-only baseline does almost as well
 
@@ -107,9 +115,9 @@ Figure 3 shows why. In every gene the ESM-2 650M damage score is higher for resi
 
 Adding AlphaFold structure features (pLDDT and burial) to the entropy raised the pooled, grouped cross-validation AUROC slightly (0.77 to 0.79). It lowered the mean per-gene AUROC (0.72 to 0.61, *rpoB* excluded), so structure gives no consistent gain.
 
-![**Figure 3. Scores and position by class.** **(a)** ESM-2 650M damage score (negative LLR) for susceptible (S, blue) and resistant (R, red) variants in each gene. **(b)** Entropy of the ESM-2 650M prediction at the variant position, the position-only baseline (lower = more constrained). Bars mark medians.](../figures/m3_distributions.png){.wide}
+![Figure 3. Scores and position by class. (a) ESM-2 650M damage score (negative LLR) for susceptible (S, grey) and resistant (R, black) variants in each gene. (b) Entropy of the ESM-2 650M prediction at the variant position, the position-only baseline (lower = more constrained). Bars mark medians.](../figures/m3_distributions.png){.wide}
 
-Table: **Table 2.** Gene-stratified AUROC of each score, its paired difference to the position-only baseline (95% CI, bootstrap over positions) and the Holm-corrected permutation p-value.
+Table: Table 2. Gene-stratified AUROC of each score, its paired difference to the position-only baseline (95% CI, bootstrap over positions) and the Holm-corrected permutation p-value.
 
 | Score | AUROC (95% CI) | Difference to position only | Holm p |
 |---|---|---|---:|
@@ -135,7 +143,7 @@ ESM-2 650M exceeded both by bootstrap (+0.12, 0.04 to 0.21, permutation p = 0.01
 
 The 650M advantage is suggestive, not firm. Without *rpoB*, and in *pncA* alone, it kept its size but the Holm p-values were 0.10 to 0.14. The alignment-based allele score was no better than alignment entropy, so the allele term added nothing here either.
 
-![**Figure 4. Difference to the baselines.** Difference in gene-stratified AUROC between each model and **(a)** the position-only baseline or **(b)** the conservation baseline, with 95% confidence intervals from a bootstrap over positions. Red marks intervals that exclude zero. Holm-corrected permutation p-values are on the right. ESM-2 8M and 35M were not tested against the conservation baseline.](../figures/m4_baselines.png){.wide}
+![Figure 4. Difference to the baselines. Difference in gene-stratified AUROC between each model and (a) the position-only baseline or (b) the conservation baseline, with 95% confidence intervals from a bootstrap over positions. Black marks intervals that exclude zero. Holm-corrected permutation p-values are on the right. ESM-2 8M and 35M were not tested against the conservation baseline.](../figures/m4_baselines.png){.wide}
 
 ### At the same position, the resistant allele is often more damaging, but not for every model
 
@@ -143,13 +151,13 @@ Thirteen positions carry both resistant and susceptible variants: 12 in *pncA* a
 
 The resistant allele scored higher at 11 of 13 positions for ESM-2 650M (exact sign test p = 0.022), 10 for ESM-2 150M (p = 0.092), 12 for Evo 2 7B (p = 0.003) and 9 for Evo 2 40B (p = 0.27). The larger Evo 2 model did not reproduce the within-position signal of the smaller one. The Evo 2 7B and ESM-2 150M scores correlate only weakly (Spearman 0.27, n = 403), so the two models see different things.
 
-![**Figure 5. Resistant and susceptible variants at the same position.** For each of the 13 positions with both classes, the mean damage score of susceptible (blue) and resistant (red) variants. Lines are red when the resistant class scores higher and grey otherwise. Panels give the number of positions where the resistant class scores higher and the exact sign test p-value.](../figures/m5_same_position.png){.wide}
+![Figure 5. Resistant and susceptible variants at the same position. For each of the 13 positions with both classes, the mean damage score of susceptible (grey) and resistant (black) variants. Lines are black when the resistant class scores higher and grey otherwise. Panels give the number of positions where the resistant class scores higher and the exact sign test p-value.](../figures/m5_same_position.png){.wide}
 
 ### Prospective variants: good ranking, modest sensitivity
 
 On the 107 variants graded after 2021, ESM-2 150M gave AUROC 0.73 in *pncA* (35M 0.75, 8M 0.70) and 0.64 over all genes (Fig. 6a). With the threshold fixed on variants known in 2021, specificity was 1.00 and sensitivity 0.42 in *pncA* (Fig. 6b). A user would feel that sensitivity: more than half of the new resistant variants would be missed.
 
-![**Figure 6. Prospective test.** Variants uncertain or ungraded in the 2021 catalogue and graded in 2025. **(a)** AUROC for *pncA* and for all genes. **(b)** Sensitivity and specificity in *pncA* at the threshold chosen on the variants known in 2021.](../figures/m6_prospective.png){.wide}
+![Figure 6. Prospective test. Variants uncertain or ungraded in the 2021 catalogue and graded in 2025. (a) AUROC for *pncA* and for all genes. (b) Sensitivity and specificity in *pncA* at the threshold chosen on the variants known in 2021.](../figures/m6_prospective.png){.wide}
 
 ## Discussion
 
@@ -172,27 +180,23 @@ The within-position comparison is the only possible sign of an allele-level sign
 - Holm correction covers the six models (four against the alignment baseline) within one comparison, not the three subsets or the two baselines.
 - The prospective set is small and dominated by *pncA*.
 
-### Conclusion
-
-Language-model scores are a useful prior on positional constraint, and ESM-2 650M is the best of those we tested. On this benchmark they add no demonstrable allele-level signal, and they are not a substitute for the catalogue.
-
 ## Data and code availability
 
 Code, scores, tables and figures: https://github.com/amarcos20/amr-esm-probe (MIT licence), version `preprint-v2`. A container definition and a one-command reproduction regenerate every table from the stored scores in minutes without network access (`docs/REPRODUCE.md`), and an automated check repeats this on every change. The WHO catalogue (3rd edition) is available from the WHO under CC BY-NC-SA 3.0 IGO; the per-variant labels and derived tables in `data/who/` are derived from it and keep that licence. Evo 2 was accessed through the NVIDIA hosted API; its cached outputs are included, so the Evo 2 tables can be reproduced without an API key. UniProt homologues were downloaded on 2026-12-16 and are included. Protein sequences come from UniProt, genomic sequences from NCBI (NC_000962.3) and structures from the AlphaFold Protein Structure Database.
 
 ## Declarations
 
-**Author contributions.** A.M. designed the study, wrote and ran the analysis, and wrote the manuscript (all CRediT roles; sole author).
+Author contributions. A.M. designed the study, wrote and ran the analysis, and wrote the manuscript (all CRediT roles; sole author).
 
-**Competing interests.** The author declares no competing interests.
+Competing interests. The author declares no competing interests.
 
-**Funding.** This work received no specific funding.
+Funding. This work received no specific funding.
 
-**Use of AI tools.** AI assistants (Claude, Anthropic, used through Claude Code) helped write and review the analysis code, the tests, the linting and continuous-integration set-up, and helped draft and edit this manuscript. The author designed the study, ran the analyses, checked every number in the text against the result tables in the repository, reviewed all code and text, and is responsible for the content. No AI tool is listed as an author.
+Use of AI tools. AI assistants (Claude, Anthropic, used through Claude Code) helped write and review the analysis code, the tests, the linting and continuous-integration set-up, and helped draft and edit this manuscript. The author designed the study, ran the analyses, checked every number in the text against the result tables in the repository, reviewed all code and text, and is responsible for the content. No AI tool is listed as an author.
 
-**Ethics.** Not applicable. The study uses only public catalogue data and public sequences; no human subjects or patient data.
+Ethics. Not applicable. The study uses only public catalogue data and public sequences; no human subjects or patient data.
 
-**Acknowledgements.** None.
+Acknowledgements. None.
 
 ## References
 

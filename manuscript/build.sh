@@ -18,7 +18,7 @@ author: "{g("author")}"
 {g("affiliation")}\\
 {g("email")}
 
-**Keywords:** {g("keywords")}
+Keywords: {g("keywords")}
 :::
 '''
 open("build/_preprint.md", "w").write(head + body)
