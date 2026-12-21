@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 4 * * 1"   # segundas: apanha dependências que mudaram sem ninguém tocar no código
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Portão mínimo: só erros reais. Apertar aos poucos.
+      - run: pip install ruff==0.17.7
+      - run: ruff check . --select E9,F63,F7,F82
+
+  # Refaz todas as tabelas a partir dos scores guardados (nível «offline» do container,
+  # sem rede nem chave) e compara com as que estão no repositório. Se um número do
+  # manuscrito mudar sem querer, esta tarefa falha.
+  reproduzir:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"   # igual ao container
+          cache: pip
+          cache-dependency-path: container/requirements.lock.txt
+      - name: Dependências (versões fixadas do container, sem torch)
+        run: pip install -r container/requirements.lock.txt
+      - name: Guardar as tabelas de referência
+        run: cp -r results /tmp/results_ref
+      # analyze.py precisa de results/regioes_150M.npz, que não está no git (.gitignore),
+      # por isso fica de fora; as suas tabelas estão no repositório e são comparadas na mesma.
+      - name: Refazer tabelas e figuras
+        run: |
+          set -euo pipefail
+          python src/who_analyze.py
+          python src/who_controls.py
+          for m in evo2-40b evo2-7b; do python src/evo_score.py "$m" 4096; done
+          python src/evo_analyze.py
+          python src/preprint_analysis.py
+          python src/permutation_test.py
+          python src/conservation_scores.py
+          python src/conservation_analysis.py
+          python src/preprint_figures.py
+      - name: Comparar com as tabelas do repositório
+        run: python container/compare_results.py /tmp/results_ref results --tol 1e-3
