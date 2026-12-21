@@ -1,9 +1,10 @@
 ---
 title: "Protein and DNA language models rank antibiotic-resistance variants in Mycobacterium tuberculosis mostly by positional constraint"
 author: "Afonso Marcos"
-affiliation: "Undergraduate student in Bioinformatics, University of Porto (no supervisor) [CONFIRM the exact affiliation wording and add a contact email]"
-status: "DRAFT: every number is traceable to results/*.tsv; items in [brackets] need a decision or a check before submission"
-target: "bioRxiv, subject area Bioinformatics"
+affiliation: "Undergraduate student in Bioinformatics, University of Porto, Portugal"
+email: "up202404088@up.pt"
+keywords: "Mycobacterium tuberculosis; antibiotic resistance; protein language models; ESM-2; Evo 2; WHO mutation catalogue; zero-shot variant effect prediction"
+target: "bioRxiv, subject area Bioinformatics, article type New Results"
 ---
 
 ## Abstract
@@ -12,11 +13,11 @@ Protein language models score how plausible an amino-acid substitution is withou
 
 ## Introduction
 
-Resistance to rifampicin, isoniazid, fluoroquinolones and other drugs is read from sequencing data through catalogues of mutations graded by evidence. The WHO catalogue now grades tens of thousands of variants, but most observed variants are still of uncertain significance, which is where a prior from a model would be useful. Protein language models predict variant effects zero-shot from sequence alone [REF: Meier et al. 2021; Lin et al. 2023], and a DNA model, Evo 2, does the same at the nucleotide level [REF: Brixi et al. 2025]. Resistance is a particular case: a resistance allele is a change the protein tolerates while losing drug binding (target genes such as *rpoB*, *gyrA*), or a loss of function (*pncA*). A score that flags "damaging" substitutions should therefore work in some genes and fail in others.
+Resistance to rifampicin, isoniazid, fluoroquinolones and other drugs is read from sequencing data through catalogues of mutations graded by evidence. The WHO catalogue now grades tens of thousands of variants, but most observed variants are still of uncertain significance, which is where a prior from a model would be useful. Protein language models predict variant effects zero-shot from sequence alone (Meier et al. 2021; Lin et al. 2023), and a DNA model, Evo 2, does the same at the nucleotide level (Brixi et al. 2026). Resistance is a particular case: a resistance allele is a change the protein tolerates while losing drug binding (target genes such as *rpoB*, *gyrA*), or a loss of function (*pncA*). A score that flags "damaging" substitutions should therefore work in some genes and fail in others.
 
 We ask three questions. (1) Do zero-shot language-model scores separate resistant from susceptible catalogue variants, per gene? (2) Is that separation more than what the model's own estimate of positional constraint already gives? (3) Do the scores hold on variants graded after the 2021 catalogue?
 
-**Related work.** Resistance prediction in *M. tuberculosis* has mostly used supervised models trained on resistance labels: gradient-boosted and ensemble classifiers on structural and sequence features of PncA missense variants [REF: Carter et al. 2024], a graph convolutional network on AlphaFold2 structures of PncA variants [REF: Dissanayake et al. 2026], gene-specific ensembles on physicochemical and structural features [REF: Subalakshmi and Mahesh 2026], and genome-wide classifiers with SHAP attribution [REF: TB-AMRpred 2025]. These methods learn from resistance phenotypes. We instead ask what models trained without any resistance label already encode, and whether that exceeds a position-only baseline. Genomic models have also been probed for resistance at the gene level: linear and attention probes trained on frozen Evo 2 7B activations separate resistance-gene coding sequences from matched negatives in metagenomes (region-level AUROC 0.89 and 0.98), including on simulated short reads [REF: Guntoro et al. 2026, arXiv:2607.14070; hackathon report, not peer reviewed]. That task asks whether a region is a resistance gene, with labels used for training; ours asks whether a point variant inside a gene is resistant, with no training. Generalisation of such models to unseen sequences has been examined with similarity-controlled splits that include tuberculosis resistance datasets [REF: Spectra, bioRxiv 2024]. In a search of PubMed (December 2026, five queries combining language model, zero-shot, ESM, Evo 2, tuberculosis, resistance, WHO catalogue) we found no study that scores WHO-catalogue variants zero-shot with protein or DNA language models. This is a search limited to PubMed; bioRxiv offers no keyword search and arXiv and Google Scholar have not been searched, so we do not claim priority.
+**Related work.** Resistance prediction in *M. tuberculosis* has mostly used supervised models trained on resistance labels: gradient-boosted and ensemble classifiers on structural and sequence features of PncA missense variants (Carter et al. 2024), a graph convolutional network on AlphaFold2 structures of PncA variants (Dissanayake et al. 2026), gene-specific ensembles on physicochemical and structural features (Subalakshmi and Mahesh 2026), and genome-wide classifiers with SHAP attribution (Pal and Mohanty 2025). These methods learn from resistance phenotypes. We instead ask what models trained without any resistance label already encode, and whether that exceeds a position-only baseline. Genomic models have also been probed for resistance at the gene level: linear and attention probes trained on frozen Evo 2 7B activations separate resistance-gene coding sequences from matched negatives in metagenomes (region-level AUROC 0.89 and 0.98), including on simulated short reads (Guntoro et al. 2026; arXiv preprint, not peer reviewed). Embeddings of earlier and later Evo models have also been used with supervised classifiers: to predict ampicillin resistance across species from whole genomes (Tai 2026, a master's thesis posted on arXiv), and to predict the pathogenicity of human ClinVar variants (Pearce et al. 2026, bioRxiv). Both train on labels. The region-level task above asks whether a region is a resistance gene, with labels used for training; ours asks whether a point variant inside a gene is resistant, with no training. We read only the abstracts of Tai (2026) and Pearce et al. (2026). Generalisation of such models to unseen sequences has been examined with similarity-controlled splits that include tuberculosis resistance datasets (Ektefaie et al. 2024). In a search of PubMed (December 2026, five queries combining language model, zero-shot, ESM, Evo 2, tuberculosis, resistance, WHO catalogue) we found no study that scores WHO-catalogue variants zero-shot with protein or DNA language models. This is a search limited to PubMed; bioRxiv offers no keyword search and arXiv and Google Scholar have not been searched, so we do not claim priority.
 
 ## Methods
 
@@ -38,6 +39,8 @@ We ask three questions. (1) Do zero-shot language-model scores separate resistan
 
 **Prospective variants.** On the 107 variants graded after 2021, ESM-2 150M gave AUROC 0.73 in *pncA* (35M 0.75, 8M 0.70) and 0.64 over all genes. With the threshold fixed on variants known in 2021, specificity was 1.00 and sensitivity 0.42 in *pncA*.
 
+![**Figure 1.** Zero-shot scores against a position-only baseline for 403 WHO-graded missense variants (358 resistant, 45 susceptible). **(a)** AUROC per gene for ESM-2 150M and 650M, Evo 2 7B and 40B, and the position-only baseline (entropy of the masked ESM-2 650M prediction). Bars are AUROC; whiskers are 95% confidence intervals from a bootstrap over positions (2,000 resamples). Resistant (R) and susceptible (S) counts are below each gene. The dashed line marks chance (0.5). **(b)** Gene-stratified AUROC, counting only pairs of variants from the same gene, for all seven scores; whiskers as in (a).](../figures/fig5_main.png)
+
 ## Discussion
 
 Zero-shot language models separate resistant from susceptible catalogue variants, but a position-only estimate does almost as well, and the gains of the best models over it are within the uncertainty. The practical reading is that these models encode where the protein is constrained, and that ESM-2 650M may encode it better than a shallow alignment of 40 to 106 mycobacterial homologues (a suggestive advantage, borderline after correction), while not exceeding its own entropy. Scale alone did not help in the DNA model: Evo 2 40B matched the 7B and stayed at the level of both baselines. In *rpoB*, where resistance alleles sit at constrained positions but are tolerated, a score of damage is the wrong quantity, which fits the weak 150M result. The within-position comparison is the only possible sign of an allele-level signal, and it is fragile: it rests on 13 positions, 12 of them in *pncA*, and it held for ESM-2 650M (11/13) and Evo 2 7B (12/13) but not for Evo 2 40B (9/13, p = 0.27). We therefore do not claim an allele-level signal.
@@ -46,18 +49,26 @@ Limitations. The susceptible class is small (45 variants) and not random: grade 
 
 ## Data and code availability
 
-Code, scores and tables: https://github.com/amarcos20/amr-esm-probe [archive a release on Zenodo and cite the DOI here]. The WHO catalogue is distributed under CC BY-NC-SA 3.0 IGO and is cited, not redistributed in full; derived per-variant labels are included for reproducibility [CONFIRM licence compatibility]. Evo 2 was accessed through the NVIDIA hosted API; cached outputs are included.
+Code, scores, tables and figures: https://github.com/amarcos20/amr-esm-probe (MIT licence), version `preprint-v1`. A container definition and a one-command reproduction regenerate every table from the stored scores in minutes without network access (`docs/REPRODUCE.md`), and an automated check repeats this on every change. The WHO catalogue (3rd edition) is available from the WHO under CC BY-NC-SA 3.0 IGO; the per-variant labels and derived tables in `data/who/` are derived from it and keep that licence. Evo 2 was accessed through the NVIDIA hosted API; its cached outputs are included, so the Evo 2 tables can be reproduced without an API key. UniProt homologues were downloaded on 2026-12-16 and are included. Protein sequences come from UniProt, genomic sequences from NCBI (NC_000962.3) and structures from the AlphaFold Protein Structure Database.
 
-## Competing interests / funding / acknowledgements
+## Declarations
 
-[TO COMPLETE BY THE AUTHOR: none known; funding; use of AI assistance in coding and drafting must be stated according to the server's policy.]
+**Author contributions.** A.M. designed the study, wrote and ran the analysis, and wrote the manuscript (all CRediT roles; sole author).
+
+**Competing interests.** The author declares no competing interests.
+
+**Funding.** This work received no specific funding.
+
+**Use of AI tools.** AI assistants (Claude, Anthropic, used through Claude Code) helped write and review the analysis code, the tests, the linting and continuous-integration set-up, and helped draft and edit this manuscript. The author designed the study, ran the analyses, checked every number in the text against the result tables in the repository, reviewed all code and text, and is responsible for the content. No AI tool is listed as an author.
+
+**Ethics.** Not applicable. The study uses only public catalogue data and public sequences; no human subjects or patient data.
+
+**Acknowledgements.** None.
 
 ## References
 
-[Leads checked on 2026-12-21 from abstracts only (full texts not read): Tai 2026 (arXiv:2603.11141) trains supervised models on Evo-1 embeddings to predict ampicillin resistance from whole genomes across species; Pearce 2026 (EVEE, bioRxiv 10.64898/2026.04.10.717844) trains supervised probes on Evo 2 embeddings for human ClinVar variants. Neither scores M. tuberculosis catalogue variants zero-shot, but read both and cite them in Related work. Verified against PubMed on 2026-12-16: Lin, Jumper, Varadi, Brixi, Carter, Dissanayake, Subalakshmi, TB-AMRpred, Spectra. Not verified: Meier, TB-AMRpred authors, Spectra authors. Complete author lists before submission.]
-
 - Lin Z, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. Science 2023;379:1123-1130. PMID 36927031.
-- Meier J, et al. Language models enable zero-shot prediction of the effects of mutations on protein function. NeurIPS 2021. [not verified; add bioRxiv DOI]
+- Meier J, Rao R, Verkuil R, Liu J, Sercu T, Rives A. Language models enable zero-shot prediction of the effects of mutations on protein function. NeurIPS 2021 (35th Conference on Neural Information Processing Systems). bioRxiv doi:10.1101/2021.07.09.450648.
 - Brixi G, et al. Genome modelling and design across all domains of life with Evo 2. Nature 2026;652:1349-1361. doi:10.1038/s41586-026-10176-5.
 - World Health Organization. Catalogue of mutations in *Mycobacterium tuberculosis* complex and their association with drug resistance, 3rd edition. 2025. IRIS 10665/387993.
 - Jumper J, et al. Highly accurate protein structure prediction with AlphaFold. Nature 2021;596:583-589. PMID 34265844.
@@ -65,6 +76,8 @@ Code, scores and tables: https://github.com/amarcos20/amr-esm-probe [archive a r
 - Carter JJ, et al. Prediction of pyrazinamide resistance in Mycobacterium tuberculosis using structure-based machine-learning approaches. JAC Antimicrob Resist 2024;6:dlae037. doi:10.1093/jacamr/dlae037.
 - Dissanayake D, et al. Predicting pyrazinamide resistance in Mycobacterium tuberculosis using a graph convolutional network. BMC Microbiol 2026;26. doi:10.1186/s12866-026-04876-1.
 - Subalakshmi AT, Mahesh A. Machine learning approaches to predict drug resistance in tuberculosis. Comput Biol Chem 2026;120:108705. doi:10.1016/j.compbiolchem.2025.108705.
-- TB-AMRpred: Machine learning-based approach for identification of new resistance associated mutations from whole genome sequences of Mycobacterium tuberculosis. Bioinform Adv 2025. doi:10.1093/bioadv/vbaf050. [add authors]
-- Guntoro J, Dack A, Danno D, Jančovičová M, Jurinović K, Smilansky V. Screening of biosecurity features in metagenomic data with Evo 2 probes. arXiv:2607.14070, 2026. (Numbers checked against the PDF abstract on 2026-12-16.)
-- Evaluating generalizability of artificial intelligence models for molecular datasets (Spectra). bioRxiv 2024. doi:10.1101/2024.02.25.581982. [add authors]
+- Pal A, Mohanty D. Machine learning-based approach for identification of new resistance associated mutations from whole genome sequences of Mycobacterium tuberculosis. Bioinform Adv 2025;5(1):vbaf050. doi:10.1093/bioadv/vbaf050.
+- Guntoro J, Dack A, Danno D, Jančovičová M, Jurinović K, Smilansky V. Screening of biosecurity features in metagenomic data with Evo 2 probes. arXiv:2607.14070, 2026.
+- Ektefaie Y, Shen A, Bykova D, Marin MG, Zitnik M, Farhat M. Evaluating generalizability of artificial intelligence models for molecular datasets. Nat Mach Intell 2024;6:1512-1524. Preprint: bioRxiv doi:10.1101/2024.02.25.581982.
+- Tai H. Cross-species antimicrobial resistance prediction from genomic foundation models. arXiv:2603.11141, 2026 (master's thesis, Columbia University).
+- Pearce MT, Dooms T, et al. EVEE: interpretable variant effect prediction from genomic foundation model embeddings. bioRxiv doi:10.64898/2026.04.10.717844, 2026.
