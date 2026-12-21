@@ -1,7 +1,7 @@
 ---
 title: "Protein and DNA language models rank antibiotic-resistance variants in Mycobacterium tuberculosis mostly by positional constraint"
 author: "Afonso Marcos"
-affiliation: "Bioinformatics, University of Porto (FCUP) [CONFIRM; add supervisor/co-authors if any]"
+affiliation: "Undergraduate student in Bioinformatics, University of Porto (no supervisor) [CONFIRM the exact affiliation wording and add a contact email]"
 status: "DRAFT: every number is traceable to results/*.tsv; items in [brackets] need a decision or a check before submission"
 target: "bioRxiv, subject area Bioinformatics"
 ---
