@@ -80,7 +80,7 @@ The benchmark above mixes two things: whether the model knows *which positions* 
 
 - **Same position (13 positions with both R and S variants):** mean LLR(R) - LLR(S) = -1.89, the resistant allele is more deleterious in 10/13 positions (Wilcoxon p = 0.013). There is a real within-position signal, but on few positions.
 - **Position-only features (GroupKFold by position, 20 repeats, pooled AUROC):** gene only 0.67, AlphaFold structure (pLDDT, burial) 0.78, masked entropy 0.77, -LLR 0.79, -BLOSUM62 0.75, entropy + structure + -LLR 0.80. Structure gives no consistent gain over entropy (pooled 0.77 to 0.79, but the per-gene mean falls from 0.72 to 0.61), and -LLR is only slightly above it. Per gene (rpoB excluded, macro mean): -LLR 0.74, entropy 0.72, structure 0.51, BLOSUM62 0.50. (These controls were rerun on unique variants after the duplicate-row fix; the earlier values were within 0.03.)
-- **Prospective test:** 107 variants uncertain or ungraded in the 2021 catalogue and graded in the 2025 one (94 R, 13 S, mostly pncA). ESM-2 150M on pncA: AUROC 0.73 (35M 0.75, 8M 0.70); all genes 0.64. With the threshold fixed on the already-known variants, specificity is 1.00 but sensitivity only 0.42.
+- **Prospective test:** 107 variants uncertain or ungraded in the 2021 catalogue and graded in the 3rd edition (2026) (94 R, 13 S, mostly pncA). ESM-2 150M on pncA: AUROC 0.73 (35M 0.75, 8M 0.70); all genes 0.64. With the threshold fixed on the already-known variants, specificity is 1.00 but sensitivity only 0.42.
 
 Reading: most of the signal is positional constraint, which an entropy baseline captures almost as well. The model adds a modest allele-level effect. It is not a replacement for the catalogue, and the prospective set is small and dominated by one gene.
 
@@ -189,7 +189,7 @@ Outputs: `results/scores.tsv` (per mutation and model), `results/resumo.tsv` (su
 - **Labels decide what you can claim.** Treating grade 3 (uncertain) as susceptible would have been wrong, because most are unobserved, not benign. With only 6 to 18 susceptible variants per gene, intervals are wide and I report per-gene AUROC with bootstrap intervals, not a pooled number that mostly reflects class balance.
 - **Scale and modality both matter, and neither is a free win.** ESM-2 650M beats 150M on *pncA* and *rpoB*, while 8M and 35M are near chance on several genes. Evo 2 7B is in the same range as ESM-2 with a weak rank correlation (0.27), so the two see different things, and Evo 2 40B is no better than the 7B.
 - **Cheap hardware goes a long way.** Everything above ran on a laptop CPU plus a hosted API.
-- **A prospective set is the closest thing to a held-out test.** Variants graded in 2025 and uncertain in 2021 gave AUROC 0.73 on *pncA*, but with sensitivity of only 0.42 at the threshold set on known variants, which is the number a user would feel.
+- **A prospective set is the closest thing to a held-out test.** Variants graded in 2026 and uncertain in 2021 gave AUROC 0.73 on *pncA*, but with sensitivity of only 0.42 at the threshold set on known variants, which is the number a user would feel.
 
 ## Scope and what was left out
 

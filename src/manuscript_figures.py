@@ -47,7 +47,7 @@ def panel_label(ax, s):
 fig, ax = plt.subplots(figsize=(10, 2.3))
 ax.set_xlim(0, 100); ax.set_ylim(2, 28); ax.axis("off")
 boxes = [
-    ("WHO catalogue\n3rd edition (2025)", "Mutations of the M. tuberculosis\ncomplex graded by evidence", "#e7f5ff"),
+    ("WHO catalogue\n3rd edition (2026)", "Mutations of the M. tuberculosis\ncomplex graded by evidence", "#e7f5ff"),
     ("Labels", "Resistant: grade 1 or 2\nSusceptible: grade 4 or 5\nGrade 3 (uncertain): excluded", "#e7f5ff"),
     ("Benchmark", "403 unique missense variants\n358 resistant, 45 susceptible\npncA, rpoB, gyrA, gyrB, embB", "#e7f5ff"),
     ("Zero-shot scores", "ESM-2: 8M, 35M, 150M, 650M\nEvo 2: 7B, 40B\nno resistance labels used", "#e7f5ff"),

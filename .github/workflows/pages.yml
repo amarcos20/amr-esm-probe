@@ -1,4 +1,4 @@
-name: Publicar o preprint
+name: Publicar o manuscrito
 
 on:
   push:

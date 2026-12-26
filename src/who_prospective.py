@@ -1,4 +1,4 @@
-"""Teste prospetivo: variantes 'incerto' (grau 3) na 1.ª edição do catálogo (2021) que a 3.ª edição (2025) já classificou."""
+"""Teste prospetivo: variantes 'incerto' (grau 3) na 1.ª edição do catálogo (2021) que a 3.ª edição (2026) já classificou."""
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]

@@ -40,17 +40,17 @@ Key points
 
 ## Introduction
 
-Resistance to rifampicin, isoniazid, fluoroquinolones and other drugs is read from sequencing data through catalogues of mutations graded by evidence. The WHO catalogue now grades tens of thousands of variants, but most observed variants are still of uncertain significance. A prior from a model would help most there.
+Resistance to rifampicin, isoniazid, fluoroquinolones and other drugs is read from sequencing data through catalogues of mutations graded by evidence. The WHO catalogue [1] now grades tens of thousands of variants, but most observed variants are still of uncertain significance. A prior from a model would help most there.
 
-Protein language models predict variant effects zero-shot from sequence alone (Meier et al. 2021; Lin et al. 2023). A DNA model, Evo 2, does the same at the nucleotide level (Brixi et al. 2026). Resistance is a special case. A resistance allele is either a change that the protein tolerates while losing drug binding (target genes such as *rpoB* and *gyrA*) or a loss of function (*pncA*). A score that flags damaging substitutions should therefore work in some genes and fail in others.
+Protein language models predict variant effects zero-shot from sequence alone [2,3]. A DNA model, Evo 2, does the same at the nucleotide level [4]. Resistance is a special case. A resistance allele is either a change that the protein tolerates while losing drug binding (target genes such as *rpoB* and *gyrA*) or a loss of function (*pncA*). A score that flags damaging substitutions should therefore work in some genes and fail in others.
 
 We ask three questions. First, do zero-shot language-model scores separate resistant from susceptible catalogue variants, gene by gene? Second, is that separation more than the model's own estimate of positional constraint already gives? Third, do the scores hold on variants graded after the 2021 catalogue?
 
 ## Related work
 
-Most resistance prediction in *M. tuberculosis* uses supervised models trained on resistance labels. Examples are boosted and ensemble classifiers on structural and sequence features of PncA missense variants (Carter et al. 2024), a graph convolutional network on AlphaFold2 structures of PncA variants (Dissanayake et al. 2026), gene-specific ensembles on physicochemical and structural features (Subalakshmi and Mahesh 2026), and genome-wide classifiers with SHAP attribution (Pal and Mohanty 2025). These methods learn from resistance phenotypes. We ask instead what models trained without any resistance label already encode, and whether that exceeds a position-only baseline.
+Most resistance prediction in *M. tuberculosis* uses supervised models trained on resistance labels. Examples are boosted and ensemble classifiers on structural and sequence features of PncA missense variants [5], a graph convolutional network on AlphaFold2 structures of PncA variants [6], gene-specific ensembles on physicochemical and structural features [7], and genome-wide classifiers with SHAP attribution [8]. These methods learn from resistance phenotypes. We ask instead what models trained without any resistance label already encode, and whether that exceeds a position-only baseline.
 
-Genomic models have also been used for resistance with supervised labels. Linear and attention probes trained on frozen Evo 2 7B activations separate resistance-gene coding sequences from matched negatives in metagenomes, with region-level AUROC of 0.89 and 0.98, including on simulated short reads (Guntoro et al. 2026; arXiv preprint, not peer reviewed). Embeddings of Evo models were used to predict ampicillin resistance across species from whole genomes (Tai 2026, a master's thesis posted on arXiv) and the pathogenicity of human ClinVar variants (Pearce et al. 2026, bioRxiv). We read only the abstracts of the last two. All of these tasks use labels for training. Ours asks whether a point variant inside a gene is resistant, with no training. How well such models generalise to unseen sequences has been examined with similarity-controlled splits that include tuberculosis resistance data (Ektefaie et al. 2024).
+Genomic models have also been used for resistance with supervised labels. Linear and attention probes trained on frozen Evo 2 7B activations separate resistance-gene coding sequences from matched negatives in metagenomes, with region-level AUROC of 0.89 and 0.98, including on simulated short reads [9] (arXiv, not peer reviewed). Embeddings of Evo models were used to predict ampicillin resistance across species from whole genomes [10] (a master's thesis posted on arXiv) and the pathogenicity of human ClinVar variants [11] (bioRxiv, not peer reviewed). We read only the abstracts of the last two. All of these tasks use labels for training. Ours asks whether a point variant inside a gene is resistant, with no training. How well such models generalise to unseen sequences has been examined with similarity-controlled splits that include tuberculosis resistance data [12].
 
 We searched PubMed in December 2026 with five queries that combined language model, zero-shot, ESM, Evo 2, tuberculosis, resistance and WHO catalogue. We found no study that scores WHO-catalogue variants zero-shot with protein or DNA language models. The search was limited to PubMed. bioRxiv offers no keyword search, and we did not search arXiv or Google Scholar, so we do not claim priority.
 
@@ -60,7 +60,7 @@ We searched PubMed in December 2026 with five queries that combined language mod
 
 ### Benchmark and labels
 
-We used missense variants of the WHO catalogue of *M. tuberculosis* mutations, 3rd edition (Web Annex C; [IRIS 10665/387993](https://iris.who.int/handle/10665/387993)). Variants with final grade 1 or 2 are resistant, and those with grade 4 or 5 are susceptible. We excluded grade 3 (uncertain), because most of those variants are unobserved rather than benign. We kept genes with at least 5 variants per class: *pncA*, *rpoB*, *gyrA*, *gyrB* and *embB*.
+We used missense variants of the WHO catalogue of *M. tuberculosis* mutations, 3rd edition [1] (Web Annex C; [IRIS 10665/387993](https://iris.who.int/handle/10665/387993)). Variants with final grade 1 or 2 are resistant, and those with grade 4 or 5 are susceptible. We excluded grade 3 (uncertain), because most of those variants are unobserved rather than benign. We kept genes with at least 5 variants per class: *pncA*, *rpoB*, *gyrA*, *gyrB* and *embB*.
 
 The catalogue lists a variant once per drug. Merging gives 403 unique variants, and no variant had conflicting classes across drugs (Table 1). We checked the wild-type residue of every variant against UniProt. This identified the legacy numbering of *rpoB* (UniProt position = legacy position + 6).
 
@@ -113,7 +113,7 @@ The gene-stratified AUROC was 0.62 (8M), 0.71 (35M), 0.74 (150M), 0.88 (650M), 0
 
 Figure 3 shows why. In every gene the ESM-2 650M damage score is higher for resistant than for susceptible variants (Fig. 3a). The entropy of the position separates the classes too, and in four of the five genes the median entropy is lower for resistant variants (Fig. 3b). Resistant variants sit at positions that the model already treats as constrained. *gyrA* is the exception.
 
-Adding AlphaFold structure features (pLDDT and burial) to the entropy raised the pooled, grouped cross-validation AUROC slightly (0.77 to 0.79). It lowered the mean per-gene AUROC (0.72 to 0.61, *rpoB* excluded), so structure gives no consistent gain.
+Adding AlphaFold structure features [13,14] (pLDDT and burial) to the entropy raised the pooled, grouped cross-validation AUROC slightly (0.77 to 0.79). It lowered the mean per-gene AUROC (0.72 to 0.61, *rpoB* excluded), so structure gives no consistent gain.
 
 ![Figure 3. Scores and position by class. (a) ESM-2 650M damage score (negative LLR) for susceptible (S, blue) and resistant (R, red) variants in each gene. (b) Entropy of the ESM-2 650M prediction at the variant position, the position-only baseline (lower = more constrained). Bars mark medians.](../figures/m3_distributions.png){.wide}
 
@@ -157,7 +157,7 @@ The resistant allele scored higher at 11 of 13 positions for ESM-2 650M (exact s
 
 On the 107 variants graded after 2021, ESM-2 150M gave AUROC 0.73 in *pncA* (35M 0.75, 8M 0.70) and 0.64 over all genes (Fig. 6a). With the threshold fixed on variants known in 2021, specificity was 1.00 and sensitivity 0.42 in *pncA* (Fig. 6b). A user would feel that sensitivity: more than half of the new resistant variants would be missed.
 
-![Figure 6. Prospective test. Variants uncertain or ungraded in the 2021 catalogue and graded in 2025. (a) AUROC for *pncA* and for all genes. (b) Sensitivity and specificity in *pncA* at the threshold chosen on the variants known in 2021.](../figures/m6_prospective.png){.wide}
+![Figure 6. Prospective test. Variants uncertain or ungraded in the 2021 catalogue and graded in the 3rd edition (2026). (a) AUROC for *pncA* and for all genes. (b) Sensitivity and specificity in *pncA* at the threshold chosen on the variants known in 2021.](../figures/m6_prospective.png){.wide}
 
 ## Discussion
 
@@ -182,7 +182,7 @@ The within-position comparison is the only possible sign of an allele-level sign
 
 ## Data and code availability
 
-Code, scores, tables and figures: https://github.com/amarcos20/amr-esm-probe (MIT licence), version `preprint-v2`. A container definition and a one-command reproduction regenerate every table from the stored scores in minutes without network access (`docs/REPRODUCE.md`), and an automated check repeats this on every change. The WHO catalogue (3rd edition) is available from the WHO under CC BY-NC-SA 3.0 IGO; the per-variant labels and derived tables in `data/who/` are derived from it and keep that licence. Evo 2 was accessed through the NVIDIA hosted API; its cached outputs are included, so the Evo 2 tables can be reproduced without an API key. UniProt homologues were downloaded on 2026-12-16 and are included. Protein sequences come from UniProt, genomic sequences from NCBI (NC_000962.3) and structures from the AlphaFold Protein Structure Database.
+Code, scores, tables and figures: https://github.com/amarcos20/amr-esm-probe (MIT licence), version `preprint-v2`. A container definition and a one-command reproduction regenerate every table from the stored scores in minutes without network access (`docs/REPRODUCE.md`), and an automated check repeats this on every change. The WHO catalogue (3rd edition) is available from the WHO under CC BY-NC-SA 3.0 IGO; the per-variant labels and derived tables in `data/who/` are derived from it and keep that licence. Evo 2 was accessed through the NVIDIA hosted API; its cached outputs are included, so the Evo 2 tables can be reproduced without an API key. UniProt homologues were downloaded on 2026-12-16 and are included. Protein sequences come from UniProt, genomic sequences from NCBI (NC_000962.3) and structures from the AlphaFold Protein Structure Database [14].
 
 ## Declarations
 
@@ -200,19 +200,19 @@ Acknowledgements. None.
 
 ## References
 
-- Lin Z, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. Science 2023;379:1123-1130. PMID 36927031.
-- Meier J, Rao R, Verkuil R, Liu J, Sercu T, Rives A. Language models enable zero-shot prediction of the effects of mutations on protein function. NeurIPS 2021 (35th Conference on Neural Information Processing Systems). bioRxiv doi:10.1101/2021.07.09.450648.
-- Brixi G, et al. Genome modelling and design across all domains of life with Evo 2. Nature 2026;652:1349-1361. doi:10.1038/s41586-026-10176-5.
-- World Health Organization. Catalogue of mutations in *Mycobacterium tuberculosis* complex and their association with drug resistance, 3rd edition. 2025. IRIS 10665/387993.
-- Jumper J, et al. Highly accurate protein structure prediction with AlphaFold. Nature 2021;596:583-589. PMID 34265844.
-- Varadi M, et al. AlphaFold Protein Structure Database. Nucleic Acids Res 2022;50:D439-D444. PMID 34791371.
-- Carter JJ, et al. Prediction of pyrazinamide resistance in Mycobacterium tuberculosis using structure-based machine-learning approaches. JAC Antimicrob Resist 2024;6:dlae037. doi:10.1093/jacamr/dlae037.
-- Dissanayake D, et al. Predicting pyrazinamide resistance in Mycobacterium tuberculosis using a graph convolutional network. BMC Microbiol 2026;26. doi:10.1186/s12866-026-04876-1.
-- Subalakshmi AT, Mahesh A. Machine learning approaches to predict drug resistance in tuberculosis. Comput Biol Chem 2026;120:108705. doi:10.1016/j.compbiolchem.2025.108705.
-- Pal A, Mohanty D. Machine learning-based approach for identification of new resistance associated mutations from whole genome sequences of Mycobacterium tuberculosis. Bioinform Adv 2025;5(1):vbaf050. doi:10.1093/bioadv/vbaf050.
-- Guntoro J, Dack A, Danno D, Jančovičová M, Jurinović K, Smilansky V. Screening of biosecurity features in metagenomic data with Evo 2 probes. arXiv:2607.14070, 2026.
-- Ektefaie Y, Shen A, Bykova D, Marin MG, Zitnik M, Farhat M. Evaluating generalizability of artificial intelligence models for molecular datasets. Nat Mach Intell 2024;6:1512-1524. Preprint: bioRxiv doi:10.1101/2024.02.25.581982.
-- Tai H. Cross-species antimicrobial resistance prediction from genomic foundation models. arXiv:2603.11141, 2026 (master's thesis, Columbia University).
-- Pearce MT, Dooms T, et al. EVEE: interpretable variant effect prediction from genomic foundation model embeddings. bioRxiv doi:10.64898/2026.04.10.717844, 2026.
+1. World Health Organization. Catalogue of mutations in *Mycobacterium tuberculosis* complex and their association with drug resistance. 3rd ed. Geneva: World Health Organization; 2026. Available from: https://www.who.int/publications/i/item/9789240124653
+2. Meier J, Rao R, Verkuil R, Liu J, Sercu T, Rives A. Language models enable zero-shot prediction of the effects of mutations on protein function. In: Advances in Neural Information Processing Systems 34 (NeurIPS 2021); 2021. p. 29287-303. Available from: https://proceedings.neurips.cc/paper/2021/hash/f51338d736f95dd42427296047067694-Abstract.html
+3. Lin Z, Akin H, Rao R, Hie B, Zhu Z, Lu W, et al. Evolutionary-scale prediction of atomic-level protein structure with a language model. Science. 2023;379(6637):1123-30. doi:10.1126/science.ade2574
+4. Brixi G, Durrant MG, Ku J, Naghipourfar M, Poli M, Sun G, et al. Genome modelling and design across all domains of life with Evo 2. Nature. 2026;652(8112):1349-61. doi:10.1038/s41586-026-10176-5
+5. Carter JJ, Walker TM, Walker AS, Whitfield MG, Morlock GP, Lynch CI, et al. Prediction of pyrazinamide resistance in *Mycobacterium tuberculosis* using structure-based machine-learning approaches. JAC Antimicrob Resist. 2024;6(2):dlae037. doi:10.1093/jacamr/dlae037
+6. Dissanayake D, Brunner V, Adlard D, Morrone JA, Fowler PW. Predicting pyrazinamide resistance in *Mycobacterium tuberculosis* using a graph convolutional network. BMC Microbiol. 2026;26(1):319. doi:10.1186/s12866-026-04876-1
+7. Subalakshmi AT, Mahesh A. Machine learning approaches to predict drug resistance in tuberculosis. Comput Biol Chem. 2026;120(Pt 2):108705. doi:10.1016/j.compbiolchem.2025.108705
+8. Pal A, Mohanty D. Machine learning-based approach for identification of new resistance associated mutations from whole genome sequences of *Mycobacterium tuberculosis*. Bioinform Adv. 2025;5(1):vbaf050. doi:10.1093/bioadv/vbaf050
+9. Guntoro J, Dack A, Danno D, Jančovičová M, Jurinović K, Smilansky V. Screening of biosecurity features in metagenomic data with Evo 2 probes [Preprint]. arXiv. 2026. arXiv:2607.14070. Available from: https://arxiv.org/abs/2607.14070
+10. Tai H. Cross-species antimicrobial resistance prediction from genomic foundation models [Preprint]. arXiv. 2026. arXiv:2603.11141. Available from: https://arxiv.org/abs/2603.11141
+11. Pearce MT, Dooms T, Yamamoto R, Meehl J, Molnar C, Bissell M, et al. EVEE: interpretable variant effect prediction from genomic foundation model embeddings [Preprint]. bioRxiv. 2026. doi:10.64898/2026.04.10.717844
+12. Ektefaie Y, Shen A, Bykova D, Marin MG, Zitnik M, Farhat M. Evaluating generalizability of artificial intelligence models for molecular datasets. Nat Mach Intell. 2024;6(12):1512-24. doi:10.1038/s42256-024-00931-6
+13. Jumper J, Evans R, Pritzel A, Green T, Figurnov M, Ronneberger O, et al. Highly accurate protein structure prediction with AlphaFold. Nature. 2021;596(7873):583-9. doi:10.1038/s41586-021-03819-2
+14. Varadi M, Anyango S, Deshpande M, Nair S, Natassia C, Yordanova G, et al. AlphaFold Protein Structure Database: massively expanding the structural coverage of protein-sequence space with high-accuracy models. Nucleic Acids Res. 2022;50(D1):D439-44. doi:10.1093/nar/gkab1061
 
 :::
